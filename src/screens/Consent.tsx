@@ -10,6 +10,7 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [minor, setMinor] = useState(false);
+  const [step, setStep] = useState(0);
 
   async function submit() {
     setBusy(true);
@@ -24,23 +25,28 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
     onDone();
   }
 
+  if (step === 0) {
+    return (
+      <main>
+        <div className="eyebrow">Щоденник Стосунків</div>
+        <h1>Привіт!</h1>
+        <p className="lead">{INTRO.lead}</p>
+        <div className="card soft"><p style={{ margin: 0 }}><b>Для кого.</b> {INTRO.who}</p></div>
+        <div className="card soft"><p style={{ margin: 0 }}><b>Що всередині.</b> {INTRO.what}</p></div>
+        <p className="hint">{INTRO.adults}</p>
+        <button className="primary" style={{ marginTop: "auto" }} onClick={() => setStep(1)}>Далі</button>
+      </main>
+    );
+  }
+
   return (
     <main>
       <div className="eyebrow">Щоденник Стосунків</div>
-      <h1>Привіт!</h1>
-      <div className="card soft">
-        <p style={{ marginTop: 0 }}>{INTRO.lead}</p>
-        <p><b>Для кого.</b> {INTRO.who}</p>
-        <p style={{ marginBottom: 0 }}><b>Що всередині.</b> {INTRO.what}</p>
-      </div>
-
-      <h2>Перш ніж почати</h2>
-      <p className="hint">Тут буде чутливе: настрій, думки, інколи інтимне. Тому нам потрібна твоя явна згода.</p>
-
+      <h1>Перш ніж почати</h1>
       <div className="card">
         <p style={{ marginTop: 0 }}>
-          Ми зберігаємо лише те, що ти сам чи сама записуєш. Приватне бачиш тільки ти. Спільним запис стає після твоєї дії.
-          Дані можна вивантажити або видалити повністю.
+          Тут буде чутливе: настрій, думки, інколи інтимне. Ми зберігаємо лише те, що ти сам чи сама записуєш.
+          Приватне бачиш тільки ти, спільним запис стає після твоєї дії. Дані можна вивантажити або видалити повністю.
         </p>
         <p className="hint" style={{ marginBottom: 0 }}>
           Це не терапія й не діагностика. Застосунок не оцінює стосунки й не радить, лишатися разом чи ні.
@@ -55,10 +61,12 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>Погоджуюсь на обробку моїх даних, як описано вище</span>
       </label>
-
-      <button className="primary" disabled={!adult || !agree || busy} onClick={submit}>Далі</button>
-      <button className="secondary" onClick={() => setMinor(true)}>Мені ще немає 18</button>
       {error && <p className="err">{error}</p>}
+
+      <div style={{ marginTop: "auto" }}>
+        <button className="primary" disabled={!adult || !agree || busy} onClick={submit}>Далі</button>
+        <button className="secondary" onClick={() => setMinor(true)}>Мені ще немає 18</button>
+      </div>
 
       {minor && (
         <div className="modal" onClick={() => setMinor(false)}>

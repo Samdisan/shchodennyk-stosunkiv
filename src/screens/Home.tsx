@@ -24,15 +24,7 @@ function streak(days: string[]): number {
   return n;
 }
 
-const SOON = [
-  ["👥", "Кола", "Ви разом"],
-  ["💞", "Спогади й дати", "Що важливо"],
-  ["🗣️", "Розмови", "Складне та конфлікти"],
-  ["🎯", "Квести", "Маленькі завдання"],
-  ["🎁", "Подарунки", "Ідеї"],
-  ["🍷", "Побачення", "Куди піти"],
-  ["📖", "Книга образ", "Без звинувачень"],
-];
+const SOON = ["👥 Кола", "💞 Спогади й дати", "🗣️ Розмови", "🎯 Квести", "🎁 Подарунки", "🍷 Побачення", "📖 Книга образ"];
 
 export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) => void }) {
   const [d, setD] = useState<Data | null>(null);
@@ -64,7 +56,6 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
     <main>
       <div className="eyebrow">{new Date().toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" })}</div>
       <h1>{first ? `Привіт, ${first}` : "Привіт"}</h1>
-      <p className="hint">Тут усе про вас у одному місці.</p>
 
       {!d ? <p className="hint">Завантаження…</p> : (
         <>
@@ -97,14 +88,10 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
           </button>
 
           <h2>Скоро</h2>
-          <div className="grid">
-            {SOON.map(([i, t, s]) => (
-              <div className="tile soon" key={t}><span>{i}</span><b>{t}</b><small>{s}</small><em>скоро</em></div>
-            ))}
-          </div>
+          <div className="soonrow">{SOON.map((t) => <span key={t}>{t}</span>)}</div>
         </>
       )}
-    <button className="verlink" onClick={() => onNav("about")}>Версія {APP_VERSION} · що нового</button>
+      <button className="verlink" onClick={() => onNav("about")}>Версія {APP_VERSION} · що нового</button>
     </main>
   );
 }

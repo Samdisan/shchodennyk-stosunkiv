@@ -56,10 +56,11 @@ export default function Questionnaire({ userId }: { userId: string }) {
         {SCALE.map((s, i) => (
           <button key={s} className={"opt" + (answers[item.id] === i + 1 ? " on" : "")} disabled={busy} onClick={() => answer(i + 1)}>{s}</button>
         ))}
-        {item.skippable && <button className="secondary" onClick={() => answer(null)}>Пропустити</button>}
-        {idx > 0 && <button className="secondary" onClick={() => { setIdx(idx - 1); saveDraft(idx - 1, answers); }}>Назад</button>}
-        <button className="secondary" onClick={async () => { saveDraft(idx, answers); await load(); setMode("intro"); }}>Відкласти на потім</button>
-        <p className="hint" style={{ marginTop: 10, textAlign: "center" }}>Відповіді збережуться. Повернешся й продовжиш з цього місця.</p>
+        <div className="minirow">
+          <button disabled={idx === 0} onClick={() => { setIdx(idx - 1); saveDraft(idx - 1, answers); }}>‹ Назад</button>
+          <button disabled={!item.skippable} onClick={() => answer(null)}>Пропустити</button>
+          <button onClick={async () => { saveDraft(idx, answers); await load(); setMode("intro"); }}>На паузу</button>
+        </div>
         {error && <p className="err">{error}</p>}
       </main>
     );
@@ -72,25 +73,24 @@ export default function Questionnaire({ userId }: { userId: string }) {
     <main>
       <div className="eyebrow">Анкета</div>
       <h1>Карта вашого зараз</h1>
-      <p className="hint">24 твердження про вісім сторін стосунків. Займає близько трьох хвилин. Відповідай про те, як є, а не як мало б бути.</p>
-      <div className="card soft">
-        <p style={{ margin: 0 }}>Це не тест і не оцінка. Нема правильних відповідей. Анкета показує, де тобі добре, а про що варто поговорити. Питання про близькість можна пропускати.</p>
-      </div>
+      <p className="hint">24 твердження про вісім сторін стосунків, близько трьох хвилин. Це не тест і не оцінка: нема правильних відповідей. Питання про близькість можна пропускати. Можна поставити на паузу й повернутись.</p>
       {draft && (
         <div className="card">
           <p style={{ margin: 0 }}>На паузі: {draft.idx} з {ITEMS.length}</p>
-          <div className="progress" style={{ margin: "10px 0 0" }}><i style={{ width: `${(draft.idx / ITEMS.length) * 100}%` }} /></div>
+          <div className="progress" style={{ margin: "8px 0 0" }}><i style={{ width: `${(draft.idx / ITEMS.length) * 100}%` }} /></div>
         </div>
       )}
-      {draft && (
-        <button className="primary" onClick={() => { setAnswers(draft.answers); setIdx(Math.min(draft.idx, ITEMS.length - 1)); setError(""); setMode("run"); }}>
-          Продовжити
+      <div style={{ marginTop: "auto" }}>
+        {draft && (
+          <button className="primary" onClick={() => { setAnswers(draft.answers); setIdx(Math.min(draft.idx, ITEMS.length - 1)); setError(""); setMode("run"); }}>
+            Продовжити
+          </button>
+        )}
+        <button className={draft ? "secondary" : "primary"} onClick={() => { setAnswers({}); setIdx(0); setError(""); saveDraft(0, {}); setMode("run"); }}>
+          {draft ? "Почати заново" : last ? "Пройти ще раз" : "Почати"}
         </button>
-      )}
-      <button className={draft ? "secondary" : "primary"} onClick={() => { setAnswers({}); setIdx(0); setError(""); saveDraft(0, {}); setMode("run"); }}>
-        {draft ? "Почати заново" : last ? "Пройти ще раз" : "Почати"}
-      </button>
-      {last && <button className="secondary" onClick={() => setMode("result")}>Подивитись останній результат</button>}
+        {last && <button className="secondary" onClick={() => setMode("result")}>Останній результат</button>}
+      </div>
     </main>
   );
 }
@@ -104,9 +104,9 @@ function Result({ runs, error, onBack }: { runs: Run[]; error: string; onBack: (
   return (
     <main>
       <div className="eyebrow">{new Date(cur.created_at).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}</div>
-      <h1>Твоя карта</h1>
+      <h1 style={{ marginBottom: 2 }}>Твоя карта</h1>
       {error && <p className="hint">{error}</p>}
-      <div className="card">
+      <div className="card bars">
         {scored.map(({ a, s, p }) => {
           const d = p === null ? null : Math.round((s - p) * 10) / 10;
           return (
@@ -120,12 +120,12 @@ function Result({ runs, error, onBack }: { runs: Run[]; error: string; onBack: (
           );
         })}
       </div>
-      <h2>Що тримає</h2>
-      <div className="card soft">{high.map((x) => <p key={x.a.id} style={{ margin: "4px 0" }}>{x.a.icon} {x.a.title}</p>)}</div>
-      <h2>Про що варто поговорити</h2>
-      <div className="card soft">{low.map((x) => <p key={x.a.id} style={{ margin: "4px 0" }}>{x.a.icon} {x.a.title}</p>)}</div>
-      <p className="hint">Це зріз одного дня з твого боку, а не вирок. {prev ? "Стрілки показують зміну від попереднього разу." : "Пройди ще раз за кілька тижнів, і ми покажемо динаміку."}</p>
-      <button className="secondary" onClick={onBack}>Назад</button>
+      <div className="cols">
+        <div className="card soft"><h3>Що тримає</h3>{high.map((x) => <p key={x.a.id} style={{ margin: "2px 0", fontSize: 14 }}>{x.a.icon} {x.a.title}</p>)}</div>
+        <div className="card soft"><h3>Поговорити</h3>{low.map((x) => <p key={x.a.id} style={{ margin: "2px 0", fontSize: 14 }}>{x.a.icon} {x.a.title}</p>)}</div>
+      </div>
+      <p className="hint" style={{ marginTop: 8, fontSize: 12 }}>Це зріз одного дня з твого боку, а не вирок. {prev ? "Стрілки: зміна від попереднього разу." : "Пройди ще раз за кілька тижнів, і побачиш динаміку."}</p>
+      <button className="secondary" style={{ marginTop: "auto" }} onClick={onBack}>Назад</button>
     </main>
   );
 }

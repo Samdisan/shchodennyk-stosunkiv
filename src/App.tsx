@@ -53,13 +53,13 @@ export default function App() {
 
   switch (state.kind) {
     case "loading":
-      return <main><p className="hint">Завантаження…</p></main>;
+      return <div className="app"><main><p className="hint">Завантаження…</p></main></div>;
     case "outside":
-      return <main><h1>Щоденник Стосунків</h1><p>Відкрий застосунок через бота в Telegram.</p></main>;
+      return <div className="app"><main><h1>Щоденник Стосунків</h1><p>Відкрий застосунок через бота в Telegram.</p></main></div>;
     case "error":
-      return <main><h1>Щоденник Стосунків</h1><p className="err">Не вдалося увійти: {state.message}</p></main>;
+      return <div className="app"><main><h1>Щоденник Стосунків</h1><p className="err">Не вдалося увійти: {state.message}</p></main></div>;
     case "consent":
-      return <Consent userId={state.userId} onDone={() => setState({ kind: "home", userId: state.userId, name: "" })} />;
+      return <div className="app"><Consent userId={state.userId} onDone={() => setState({ kind: "home", userId: state.userId, name: "" })} /></div>;
     case "home":
       return <Shell userId={state.userId} name={state.name} />;
   }
@@ -73,9 +73,9 @@ function Shell({ userId, name }: { userId: string; name: string }) {
   const tab = stack[stack.length - 1];
   const root = TOP.includes(tab) ? tab : stack.filter((t) => TOP.includes(t)).pop() ?? "home";
 
-  const push = (t: Tab) => { setStack((s) => (s[s.length - 1] === t ? s : [...s, t])); window.scrollTo(0, 0); };
-  const back = () => { setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); window.scrollTo(0, 0); };
-  const switchTab = (t: Tab) => { setStack([t]); window.scrollTo(0, 0); };
+  const push = (t: Tab) => { setStack((s) => (s[s.length - 1] === t ? s : [...s, t])) };
+  const back = () => { setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)) };
+  const switchTab = (t: Tab) => { setStack([t]) };
 
   // Кнопка «Назад» у Telegram: видно, коли ми глибше за вкладку
   useEffect(() => {
@@ -99,7 +99,7 @@ function Shell({ userId, name }: { userId: string; name: string }) {
 
   const latest = CHANGELOG[0];
   return (
-    <>
+    <div className="app">
       {tab === "home" ? <Home name={name} onNav={push} />
         : tab === "today" ? <CheckIn userId={userId} name={name} />
         : tab === "quiz" ? <Questionnaire userId={userId} />
@@ -121,6 +121,6 @@ function Shell({ userId, name }: { userId: string; name: string }) {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
