@@ -45,7 +45,7 @@ export default function Flags({ userId, onBack }: { userId: string; onBack: () =
             <h2 className="ptitle serif">Підсумок</h2>
             <div className="flagcount"><b>{n}</b><span>з {FLAGS.length}</span></div>
             <p className="plead">{verdict}</p>
-            <p className="pfoot">Прапорці бачиш тільки ти. Якщо тобі страшно або тебе кривдять: <a href="tel:1547">1547</a> чи <a href="tel:116123">116 123</a>, цілодобово й безкоштовно. Небезпека просто зараз: <a href="tel:102">102</a>.</p>
+            <p className="pfoot">Інші користувачі цього не бачать. Якщо тобі страшно або тебе кривдять: <a href="tel:1547">1547</a> чи <a href="tel:116123">116 123</a>, цілодобово й безкоштовно. Небезпека просто зараз: <a href="tel:102">102</a>.</p>
           </>
         ) : (
           <>

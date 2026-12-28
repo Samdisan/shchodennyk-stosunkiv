@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import Intro from "./Intro";
 import { deleteAccount } from "../lib/account";
 
-export const CONSENT_VERSION = "2026-12";
+export const CONSENT_VERSION = "2026-12-28";
 
 export default function Consent({ userId, onDone, onDeleted }: { userId: string; onDone: () => void; onDeleted: () => void }) {
   const [adult, setAdult] = useState(false);
@@ -36,8 +36,8 @@ export default function Consent({ userId, onDone, onDeleted }: { userId: string;
   if (step === 0) return <Intro onDone={() => setStep(1)} />;
 
   const PROMISES = [
-    ["🔒", "Приватне бачиш тільки ти", "Настрій, думки, інколи інтимне: бачиш лише ти."],
-    ["🤝", "Спільним стає за твоєю дією", "Без твого «так» ніхто нічого не побачить."],
+    ["🔒", "Інші користувачі не бачать", "Ми твоїх записів не читаємо, хоча технічно доступ до бази маємо."],
+    ["🤝", "Спільним стає за твоєю дією", "Без твого «так» у коло нічого не потрапить."],
     ["📦", "Твої дані — твої", "Їх можна вивантажити або видалити повністю."],
   ];
 

@@ -103,7 +103,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
 
       {step === 3 && (<>
         <p className="q">Хочеш щось дописати?</p>
-        <textarea className="fillbox" value={note} maxLength={5000} placeholder="Необов'язково. Це бачиш лише ти." onChange={(e) => setNote(e.target.value)} />
+        <textarea className="fillbox" value={note} maxLength={5000} placeholder="Необов'язково. Інші користувачі цього не бачать." onChange={(e) => setNote(e.target.value)} />
         {error && <p className="err" role="alert">{error}</p>}
       </>)}
 

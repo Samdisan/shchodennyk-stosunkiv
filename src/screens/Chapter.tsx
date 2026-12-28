@@ -115,7 +115,7 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
         {isNotes ? (
           <>
             <h2 className="ptitle serif">Місце для нотаток</h2>
-            <p className="plead">Пиши для себе. Бачиш тільки ти.</p>
+            <p className="plead">Пиши для себе. Інші користувачі цього не бачать.</p>
             <textarea className="paperarea" aria-label="Нотатки до глави" value={note} maxLength={20000} onChange={(e) => edit(e.target.value)} placeholder="Що відгукнулось? Що хочеться сказати партнеру?" />
             <div className="savestate" role="status" aria-live="polite">{state === "saving" ? "Зберігаю…" : state === "saved" ? "Збережено ✓" : state === "fail" ? "Не збережено. Допиши щось або перевір зв'язок." : ""}</div>
           </>
