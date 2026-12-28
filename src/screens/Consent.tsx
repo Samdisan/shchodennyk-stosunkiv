@@ -27,27 +27,39 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
 
   if (step === 0) return <Intro onDone={() => setStep(1)} />;
 
+  const PROMISES = [
+    ["🔒", "Приватне бачиш тільки ти", "Настрій, думки, інколи інтимне: бачиш лише ти."],
+    ["🤝", "Спільним стає за твоєю дією", "Без твого «так» ніхто нічого не побачить."],
+    ["📦", "Твої дані — твої", "Їх можна вивантажити або видалити повністю."],
+  ];
+
   return (
     <main>
-      <div className="eyebrow">Щоденник Стосунків</div>
-      <h1>Перш ніж почати</h1>
-      <div className="card">
-        <p style={{ marginTop: 0 }}>
-          Тут буде чутливе: настрій, думки, інколи інтимне. Ми зберігаємо лише те, що ти сам чи сама записуєш.
-          Приватне бачиш тільки ти, спільним запис стає після твоєї дії. Дані можна вивантажити або видалити повністю.
-        </p>
-        <p className="hint" style={{ marginBottom: 0 }}>
-          Це не терапія й не діагностика. Застосунок не оцінює стосунки й не радить, лишатися разом чи ні.
-        </p>
+      <div className="shieldwrap">
+        <div className="shield"><span>🛡️</span></div>
+        <div>
+          <div className="eyebrow" style={{ margin: 0 }}>Щоденник Стосунків</div>
+          <h1 style={{ margin: 0 }}>Перш ніж почати</h1>
+        </div>
       </div>
 
-      <label className="check">
+      <div className="promises">
+        {PROMISES.map(([e, t, d], k) => (
+          <div className="promise" style={{ animationDelay: `${k * 90}ms` }} key={t}>
+            <span className="ico">{e}</span>
+            <span><b>{t}</b><small>{d}</small></span>
+          </div>
+        ))}
+      </div>
+      <p className="hint note">🌿 Це не терапія й не діагностика, застосунок не радить, лишатися разом чи ні.</p>
+
+      <label className={"tick" + (adult ? " on" : "")}>
         <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-        <span>Мені є 18 років</span>
+        <i>{adult ? "✓" : ""}</i><span>Мені є 18 років</span>
       </label>
-      <label className="check">
+      <label className={"tick" + (agree ? " on" : "")}>
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-        <span>Погоджуюсь на обробку моїх даних, як описано вище</span>
+        <i>{agree ? "✓" : ""}</i><span>Погоджуюсь на обробку моїх даних, як описано вище</span>
       </label>
       {error && <p className="err">{error}</p>}
 
