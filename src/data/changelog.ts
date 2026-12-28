@@ -1,5 +1,5 @@
 // Версія застосунку й історія змін. Оновлюй при кожному релізі.
-export const APP_VERSION = "0.5.2";
+export const APP_VERSION = "0.6.0";
 
 export interface Release {
   version: string;
@@ -9,6 +9,16 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.6.0",
+    date: "2026-12-28",
+    title: "Свій темп і зірки",
+    changes: [
+      "Безкоштовно: запис настрою раз на день, анкета раз на два тижні, нова глава щодоби",
+      "Не хочеш чекати: ще один запис 5 ⭐, анкета раніше 25 ⭐, глава одразу 15 ⭐",
+      "Разові покупки без підписки, невикористане повертає /refund у боті",
+    ],
+  },
   {
     version: "0.5.2",
     date: "2026-12-28",

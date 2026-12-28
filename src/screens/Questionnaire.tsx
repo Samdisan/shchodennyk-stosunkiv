@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { localDay } from "../lib/dates";
 import { supabase } from "../lib/supabase";
+import { PRICES, hasCredit } from "../lib/pay";
+import Pay from "./Pay";
 import { AREAS, SCALE, areaScore, type Answers } from "../data/questionnaire";
 
 interface Run { created_at: string; answers: Answers }
+const FREE_MS = 14 * 864e5; // безкоштовно раз на два тижні, правило перевіряє сервер
 const ITEMS = AREAS.flatMap((a) => a.items.map((i) => ({ ...i, area: a })));
 
 export default function Questionnaire({ userId }: { userId: string }) {
@@ -14,6 +17,7 @@ export default function Questionnaire({ userId }: { userId: string }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [pay, setPay] = useState<null | (() => void)>(null);
   const [failed, setFailed] = useState(false);
   const queue = useRef<PromiseLike<unknown>>(Promise.resolve());
   const lastTap = useRef(0);
@@ -35,11 +39,8 @@ export default function Questionnaire({ userId }: { userId: string }) {
 
   async function finish(a: Answers) {
     setBusy(true); setError("");
-    // друга спроба того самого дня замінює першу
-    const { error } = await supabase.from("questionnaire_runs").upsert(
-      { user_id: userId, run_day: localDay(), answers: a, created_at: new Date().toISOString() },
-      { onConflict: "user_id,run_day" },
-    );
+    const { error } = await supabase.from("questionnaire_runs").insert({ user_id: userId, run_day: localDay(), answers: a });
+    if (error?.message.includes("payment_required")) { setBusy(false); return setPay(() => () => finish(a)); }
     if (error) { setBusy(false); return setError("Не вдалося зберегти. Натисни відповідь ще раз."); }
     await queue.current;
     await supabase.from("questionnaire_drafts").delete().eq("user_id", userId);
@@ -58,6 +59,16 @@ export default function Questionnaire({ userId }: { userId: string }) {
     setAnswers(next);
     if (idx + 1 < ITEMS.length) { setIdx(idx + 1); saveDraft(idx + 1, next); } else finish(next);
   }
+
+  const freeAt = runs?.[0] ? new Date(new Date(runs[0].created_at).getTime() + FREE_MS) : null;
+  const wait = !!freeAt && freeAt.getTime() > Date.now();
+  const freeText = freeAt ? freeAt.toLocaleDateString("uk-UA", { day: "numeric", month: "long" }) : "";
+  // платимо до першого питання, а не після двадцять четвертого
+  const gate = async (go: () => void) => {
+    if (!wait || (await hasCredit("quiz").catch(() => false))) return go();
+    setPay(() => go);
+  };
+  const payBox = pay && <Pay product="quiz" why={`Анкета безкоштовна раз на два тижні: за цей час справді щось встигає змінитись. Наступна без оплати ${freeText}.`} onPaid={() => { const go = pay; setPay(null); go(); }} onClose={() => setPay(null)} />;
 
   if (failed && mode !== "run") return <main><p className="err" role="alert">Не вдалося завантажити анкету. Перевір зв'язок.</p><button className="primary" onClick={load}>Спробувати ще раз</button></main>;
   if (runs === null) return <main><p className="hint">Завантаження…</p></main>;
@@ -78,6 +89,7 @@ export default function Questionnaire({ userId }: { userId: string }) {
           <button onClick={async () => { saveDraft(idx, answers); await load(); setMode("intro"); }}>На паузу</button>
         </div>
         {error && <p className="err" role="alert">{error}</p>}
+        {payBox}
       </main>
     );
   }
@@ -96,17 +108,19 @@ export default function Questionnaire({ userId }: { userId: string }) {
           <div className="progress" style={{ margin: "8px 0 0" }}><i style={{ width: `${(draft.idx / ITEMS.length) * 100}%` }} /></div>
         </div>
       )}
+      {wait && <p className="hint" role="status">Наступна безкоштовна: {freeText}.</p>}
       <div style={{ marginTop: "auto" }}>
         {draft && (
-          <button className="primary" onClick={() => { setAnswers(draft.answers); setIdx(Math.min(draft.idx, ITEMS.length - 1)); setError(""); setMode("run"); }}>
+          <button className="primary" onClick={() => gate(() => { setAnswers(draft.answers); setIdx(Math.min(draft.idx, ITEMS.length - 1)); setError(""); setMode("run"); })}>
             Продовжити
           </button>
         )}
-        <button className={draft ? "secondary" : "primary"} onClick={() => { setAnswers({}); setIdx(0); setError(""); saveDraft(0, {}); setMode("run"); }}>
-          {draft ? "Почати заново" : last ? "Пройти ще раз" : "Почати"}
+        <button className={draft ? "secondary" : "primary"} onClick={() => gate(() => { setAnswers({}); setIdx(0); setError(""); saveDraft(0, {}); setMode("run"); })}>
+          {draft ? "Почати заново" : last ? (wait ? `Пройти раніше · ${PRICES.quiz} ⭐` : "Пройти ще раз") : "Почати"}
         </button>
         {last && <button className="secondary" onClick={() => setMode("result")}>Останній результат</button>}
       </div>
+      {payBox}
     </main>
   );
 }

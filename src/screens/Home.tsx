@@ -33,7 +33,7 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
   useEffect(() => {
     (async () => {
       const [c, r, dr] = await Promise.all([
-        supabase.from("checkins").select("day, mood").order("day", { ascending: false }).limit(366),
+        supabase.from("checkins").select("day, seq, mood").order("day", { ascending: false }).order("seq", { ascending: false }).limit(366),
         supabase.from("questionnaire_runs").select("created_at").order("created_at", { ascending: false }).limit(1),
         supabase.from("questionnaire_drafts").select("idx").maybeSingle(),
       ]);

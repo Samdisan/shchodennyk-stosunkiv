@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { loadNotes } from "../lib/notes";
 import { CHAPTERS, BOOK_INTRO } from "../data/book";
 import { lockFor } from "../lib/unlock";
+import Pay from "./Pay";
 import type { Tab } from "./Home";
 
 function monthsSince(iso: string): number {
@@ -14,6 +15,14 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [notes, setNotes] = useState<Record<string, string> | null>(null);
   const [msg, setMsg] = useState("");
+  const [pay, setPay] = useState<{ id: string; why: string } | null>(null);
+
+  const unlock = async (id: string) => {
+    setPay(null);
+    const { error } = await supabase.rpc("unlock_chapter", { p_id: id });
+    if (error) return setMsg("Не вдалося відкрити главу. Покупка збереглась, натисни на главу ще раз.");
+    onNav(`ch:${id}` as Tab);
+  };
 
   useEffect(() => {
     (async () => {
@@ -51,7 +60,7 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
               key={c.id}
               className={`paper tile9 ${lk.open ? "" : "locked"}`}
               aria-disabled={!lk.open}
-              onClick={() => (!notes ? undefined : lk.open ? onNav(`ch:${c.id}` as Tab) : setMsg(lk.reason ?? ""))}
+              onClick={() => (!notes ? undefined : lk.open ? onNav(`ch:${c.id}` as Tab) : lk.payable ? setPay({ id: c.id, why: lk.reason ?? "" }) : setMsg(lk.reason ?? ""))}
             >
               <span className="num" aria-hidden="true">{c.num}</span>
               <span className="emo" aria-hidden="true">{lk.open ? c.emoji : "🔒"}</span>
@@ -72,6 +81,7 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
         <span className="grow"><b className="serif">Техогляд стосунків</b><small>{techSub}</small></span>
         <span className="go" aria-hidden="true">›</span>
       </button>
+      {pay && <Pay product="chapter" why={pay.why} onPaid={() => unlock(pay.id)} onClose={() => setPay(null)} />}
     </main>
   );
 }

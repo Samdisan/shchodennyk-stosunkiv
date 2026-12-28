@@ -4,6 +4,7 @@ interface TgWebApp {
   ready(): void;
   expand(): void;
   close?(): void;
+  openInvoice?(url: string, cb: (status: string) => void): void;
   disableVerticalSwipes?(): void;
   setHeaderColor?(c: string): void;
   setBackgroundColor?(c: string): void;

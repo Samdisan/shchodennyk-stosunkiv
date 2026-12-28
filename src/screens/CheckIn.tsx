@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { localDay, shortDay } from "../lib/dates";
+import { PRICES } from "../lib/pay";
+import Pay from "./Pay";
 
 const MOODS = [["😞", "важко"], ["😕", "так собі"], ["😐", "рівно"], ["🙂", "добре"], ["😊", "чудово"]];
 const TAGS = ["розмова", "побут", "разом", "самотньо", "вдячність", "напруга", "дружба", "пристрасть"];
 const DONE = 4;
 
-interface Row { day: string; mood: number; closeness: number }
+interface Row { day: string; seq: number; mood: number; closeness: number }
 
 export default function CheckIn({ userId, name }: { userId: string; name: string }) {
   const today = localDay();
@@ -18,18 +20,20 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
   const [note, setNote] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
+  const [seq, setSeq] = useState(1); // котрий запис за сьогодні редагуємо
+  const [pay, setPay] = useState(false);
   const [error, setError] = useState("");
   const [failed, setFailed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   async function load() {
-    const { data, error } = await supabase.from("checkins").select("day, mood, closeness, tags, note").order("day", { ascending: false }).limit(7);
+    const { data, error } = await supabase.from("checkins").select("day, seq, mood, closeness, tags, note").order("day", { ascending: false }).order("seq", { ascending: false }).limit(7);
     if (error) { setFailed(true); return; }
     setFailed(false);
     const list = data ?? [];
-    setRows(list.map((r) => ({ day: r.day, mood: r.mood, closeness: r.closeness })));
+    setRows(list.map((r) => ({ day: r.day, seq: r.seq, mood: r.mood, closeness: r.closeness })));
     const t = list.find((r) => r.day === today);
-    if (t) { setMood(t.mood); setCloseness(t.closeness); setTags(t.tags ?? []); setNote(t.note ?? ""); setStep(DONE); }
+    if (t) { setSeq(t.seq); setMood(t.mood); setCloseness(t.closeness); setTags(t.tags ?? []); setNote(t.note ?? ""); setStep(DONE); }
     setReady(true);
   }
   useEffect(() => { load(); return () => window.clearTimeout(timer.current); }, []);
@@ -37,14 +41,21 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
   async function save() {
     setBusy(true); setError("");
     const { error } = await supabase.from("checkins").upsert(
-      { user_id: userId, day: today, mood, closeness, tags, note: note.trim() || null },
-      { onConflict: "user_id,day" },
+      { user_id: userId, day: today, seq, mood, closeness, tags, note: note.trim() || null },
+      { onConflict: "user_id,day,seq" },
     );
     setBusy(false);
+    if (error?.message.includes("payment_required")) return setPay(true);
     if (error) return setError("Не вдалося зберегти. Спробуй ще раз.");
     await load(); setStep(DONE);
   }
   // лише з того кроку, де натиснули: інакше швидке «Далі» перескакує питання
+  const another = () => {
+    setPay(false);
+    if (step !== DONE) return void save(); // оплата знадобилась уже під час збереження
+    setSeq(seq + 1); setMood(0); setCloseness(0); setTags([]); setNote(""); setStep(0);
+  };
+  const payBox = pay && <Pay product="mood" why="Один запис на день безкоштовний, виправляти його можна скільки завгодно. А якщо день перевернувся, додай ще один." onPaid={another} onClose={() => setPay(false)} />;
   const advance = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setStep((s) => (s === step ? s + 1 : s)), 200); };
   const toggle = (t: string) => setTags((c) => (c.includes(t) ? c.filter((x) => x !== t) : [...c, t]));
 
@@ -60,9 +71,13 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
         <p className="hint">Настрій {MOODS[mood - 1]?.[0]} · близькість {closeness}{tags.length ? ` · ${tags.join(", ")}` : ""}</p>
         <h2>Останні дні</h2>
         <div className="strip">
-          {[...rows].reverse().map((r) => (<div key={r.day}>{MOODS[r.mood - 1][0]}<small>{shortDay(r.day)}</small></div>))}
+          {[...rows].reverse().map((r) => (<div key={`${r.day}#${r.seq}`}>{MOODS[r.mood - 1][0]}<small>{shortDay(r.day)}</small></div>))}
         </div>
-        <button className="secondary" style={{ marginTop: "auto" }} onClick={() => setStep(0)}>Змінити запис</button>
+        <div style={{ marginTop: "auto" }}>
+          <button className="secondary" onClick={() => setStep(0)}>Змінити запис</button>
+          {seq < 10 && <button className="secondary" onClick={() => setPay(true)}>Ще один запис · {PRICES.mood} ⭐</button>}
+        </div>
+        {payBox}
       </main>
     );
   }
@@ -113,6 +128,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
           ? <button className="primary" disabled={(step === 0 && !mood) || (step === 1 && !closeness)} onClick={() => setStep(step + 1)}>Далі</button>
           : <button className="primary" disabled={!mood || !closeness || busy} onClick={save}>Зберегти</button>}
       </div>
+      {payBox}
     </main>
   );
 }

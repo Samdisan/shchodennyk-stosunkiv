@@ -41,7 +41,7 @@ export default function Data({ userId, onBack, onDeleted }: { userId: string; on
       )}
       <div className="card">
         <b>Видалити все</b>
-        <p className="hint" style={{ margin: "4px 0 8px" }}>{sure ? "Точно? Записи, нотатки й карти в колах зникнуть назавжди, повернути їх не вийде." : "Обліковий запис і всі записи. З кіл ти вийдеш."}</p>
+        <p className="hint" style={{ margin: "4px 0 8px" }}>{sure ? "Точно? Записи, нотатки й карти в колах зникнуть назавжди, повернути їх не вийде. Невикористані покупки теж: спершу /refund у боті." : "Обліковий запис і всі записи. З кіл ти вийдеш."}</p>
         <div className="row">
           <button className="chip danger" disabled={busy} onClick={remove}>{sure ? "Так, видалити назавжди" : "Видалити мої дані"}</button>
           {sure && <button className="chip" onClick={() => setSure(false)}>Ні</button>}
