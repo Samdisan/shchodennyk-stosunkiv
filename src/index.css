@@ -377,3 +377,24 @@ html, body { background: #5a3ba3; }
 }
 .bookhead.hasmsg h1 { display: none; }
 .bookhead.hasmsg .hint { display: block; font-size: 15px; background: rgba(255,255,255,.16); border-radius: 12px; padding: 10px 12px; margin-top: 6px; color: #fff; }
+
+/* Кола */
+.field { width: 100%; border-radius: 14px; border: 1.5px solid rgba(43,36,51,.25); background: var(--paper); color: var(--ink); padding: 13px 14px; font: inherit; font-size: 16px; margin: 6px 0; }
+.field:focus { outline: 3px solid #fff; border-color: #fff; }
+.track.thin { height: 6px; margin: 3px 0; }
+.fill.a { background: linear-gradient(90deg, #8d63c4, #5d3fa8); }
+.fill.b { background: linear-gradient(90deg, #e0795f, #b4467a); }
+.legend { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; }
+.legend.a { background: #5d3fa8; border: 1px solid #fff; } .legend.b { background: #b4467a; border: 1px solid #fff; }
+.bar small.hint { display: block; font-size: 13px; margin: 0; }
+
+.duogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.duogrid .card { margin: 0; }
+.card.duo { flex-direction: column; align-items: flex-start; gap: 4px; }
+.card.duo .go { display: none; }
+.card.duo small { font-size: 13px; line-height: 1.25; }
+@media (max-height: 600px) {
+  .sub2, .soonh, .soonrow { display: none; }
+  .card.duo small { display: none; }
+}
+@media (max-height: 660px) { .soonh, .soonrow { display: none; } }

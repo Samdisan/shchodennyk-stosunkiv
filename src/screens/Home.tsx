@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { localDay } from "../lib/dates";
 import { APP_VERSION } from "../data/changelog";
 
-export type Tab = "home" | "today" | "quiz" | "more" | "about" | "book" | "flags" | `ch:${string}`;
+export type Tab = "home" | "today" | "quiz" | "more" | "about" | "book" | "flags" | "circles" | `ch:${string}` | `cc:${string}`;
 const MOODS = ["😞", "😕", "😐", "🙂", "😊"];
 const TOTAL_Q = 24;
 
@@ -24,7 +24,7 @@ function streak(days: string[]): number {
   return n;
 }
 
-const SOON = ["👥 Кола", "💞 Спогади й дати", "🗣️ Розмови", "🎯 Квести", "🎁 Подарунки", "🍷 Побачення", "📖 Книга образ"];
+const SOON = ["💞 Спогади й дати", "🗣️ Розмови", "🎯 Квести", "🎁 Подарунки", "🍷 Побачення", "📖 Книга образ"];
 
 export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) => void }) {
   const [d, setD] = useState<Data | null>(null);
@@ -74,7 +74,8 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
             <span className="go">›</span>
           </button>
 
-          <button className="card action" onClick={() => onNav("quiz")}>
+          <div className="duogrid">
+          <button className="card action duo" onClick={() => onNav("quiz")}>
             <span className="ico" aria-hidden="true">🧭</span>
             <span className="grow">
               <b>Анкета</b>
@@ -87,7 +88,15 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
             <span className="go">›</span>
           </button>
 
-          <h2>Скоро</h2>
+          <button className="card action duo" onClick={() => onNav("circles")}>
+            <span className="ico" aria-hidden="true">👥</span>
+            <span className="grow"><b>Кола</b><small>Ви разом: запрошення й порівняння</small></span>
+            <span className="go" aria-hidden="true">›</span>
+          </button>
+
+          </div>
+
+          <h2 className="soonh">Скоро</h2>
           <div className="soonrow">{SOON.map((t) => <span key={t}>{t}</span>)}</div>
         </>
       )}

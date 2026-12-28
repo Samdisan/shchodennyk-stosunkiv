@@ -4,6 +4,8 @@ interface TgWebApp {
   ready(): void;
   expand(): void;
   themeParams: Record<string, string>;
+  initDataUnsafe?: { start_param?: string };
+  openTelegramLink?(url: string): void;
   BackButton?: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
 }
 

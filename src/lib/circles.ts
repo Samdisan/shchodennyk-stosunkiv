@@ -1,0 +1,71 @@
+import { supabase } from "./supabase";
+import { AREAS, areaScore, type Answers } from "../data/questionnaire";
+
+export interface Circle { id: string; name: string; circumstances: { distance?: boolean; military?: boolean; foreigner?: boolean }; created_at: string }
+export interface Member { user_id: string; display_name: string; role: string; joined_at: string }
+export interface Share { user_id: string; scores: Record<string, number>; run_day: string; shared_at: string }
+
+const ERR: Record<string, string> = {
+  invite_invalid: "Запрошення недійсне, прострочене або вже використане. Попроси нове.",
+  circle_full: "У колі вже 8 людей, більше не вміщається.",
+  circle_closed: "Це коло вже закрите.",
+  circle_limit_reached: "Ти вже створив(ла) 5 кіл. Закрий одне, щоб створити нове.",
+  not_a_member: "Ти не в цьому колі.",
+  not_authenticated: "Потрібно увійти заново: закрий і відкрий застосунок.",
+};
+export function friendly(msg: string): string {
+  for (const k of Object.keys(ERR)) if (msg.includes(k)) return ERR[k];
+  return "Не вийшло. Спробуй ще раз.";
+}
+
+export async function listCircles(): Promise<Circle[]> {
+  const { data } = await supabase.from("circles").select("id, name, circumstances, created_at").is("closed_at", null).order("created_at", { ascending: false });
+  return (data ?? []) as Circle[];
+}
+
+export async function createCircle(name: string, c: Circle["circumstances"]): Promise<{ id?: string; error?: string }> {
+  const { data, error } = await supabase.rpc("create_circle", { p_name: name, p_circumstances: { distance: !!c.distance, military: !!c.military, foreigner: !!c.foreigner } });
+  return error ? { error: friendly(error.message) } : { id: data as string };
+}
+
+export async function createInvite(circle: string): Promise<{ token?: string; error?: string }> {
+  const { data, error } = await supabase.rpc("create_invite", { p_circle: circle });
+  return error ? { error: friendly(error.message) } : { token: data as string };
+}
+
+export async function acceptInvite(token: string): Promise<{ id?: string; error?: string }> {
+  const { data, error } = await supabase.rpc("accept_invite", { p_token: token.trim() });
+  return error ? { error: friendly(error.message) } : { id: data as string };
+}
+
+export async function members(circle: string): Promise<Member[]> {
+  const { data } = await supabase.rpc("circle_members", { p_circle: circle });
+  return (data ?? []) as Member[];
+}
+
+export async function shares(circle: string): Promise<Share[]> {
+  const { data } = await supabase.from("circle_shares").select("user_id, scores, run_day, shared_at").eq("circle_id", circle);
+  return (data ?? []) as Share[];
+}
+
+// У коло йде лише підсумок за темами (1–5), а не відповіді.
+export async function shareMyMap(circle: string, userId: string): Promise<string | null> {
+  const { data } = await supabase.from("questionnaire_runs").select("answers, run_day").order("created_at", { ascending: false }).limit(1);
+  const run = data?.[0];
+  if (!run) return "Спершу пройди анкету.";
+  const scores: Record<string, number> = {};
+  for (const a of AREAS) { const s = areaScore(a, run.answers as Answers); if (s !== null) scores[a.id] = Math.round(s * 10) / 10; }
+  const { error } = await supabase.from("circle_shares").upsert({ circle_id: circle, user_id: userId, scores, run_day: run.run_day, shared_at: new Date().toISOString() }, { onConflict: "circle_id,user_id" });
+  return error ? "Не вдалося поділитись." : null;
+}
+
+export async function unshare(circle: string, userId: string): Promise<boolean> {
+  const { error } = await supabase.from("circle_shares").delete().eq("circle_id", circle).eq("user_id", userId);
+  return !error;
+}
+
+export async function leave(circle: string, userId: string): Promise<boolean> {
+  await supabase.from("circle_shares").delete().eq("circle_id", circle).eq("user_id", userId);
+  const { error } = await supabase.from("memberships").update({ left_at: new Date().toISOString() }).eq("circle_id", circle).eq("user_id", userId);
+  return !error;
+}

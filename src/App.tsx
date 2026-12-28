@@ -10,14 +10,17 @@ import About from "./screens/About";
 import Book from "./screens/Book";
 import Chapter from "./screens/Chapter";
 import Flags from "./screens/Flags";
+import Circles from "./screens/Circles";
+import Circle from "./screens/Circle";
+import { acceptInvite } from "./lib/circles";
 import { APP_VERSION, CHANGELOG } from "./data/changelog";
 
 type State =
   | { kind: "loading" }
   | { kind: "outside" }
   | { kind: "error"; message: string }
-  | { kind: "consent"; userId: string }
-  | { kind: "home"; userId: string; name: string };
+  | { kind: "consent"; userId: string; invite?: string }
+  | { kind: "home"; userId: string; name: string; invite?: string };
 
 export default function App() {
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -49,8 +52,9 @@ export default function App() {
         .maybeSingle();
       if (pErr) return setState({ kind: "error", message: pErr.message });
 
+      const invite = tg.initDataUnsafe?.start_param;
       const ok = profile?.consent_at && profile?.adult_confirmed_at && profile?.consent_version === CONSENT_VERSION;
-      setState(ok ? { kind: "home", userId, name: profile?.display_name ?? "" } : { kind: "consent", userId });
+      setState(ok ? { kind: "home", userId, name: profile?.display_name ?? "", invite } : { kind: "consent", userId, invite });
     })().catch((e) => setState({ kind: "error", message: String(e) }));
   }, []);
 
@@ -62,15 +66,17 @@ export default function App() {
     case "error":
       return <div className="app"><main><h1>Щоденник Стосунків</h1><p className="err">Не вдалося увійти: {state.message}</p></main></div>;
     case "consent":
-      return <div className="app"><Consent userId={state.userId} onDone={() => setState({ kind: "home", userId: state.userId, name: "" })} /></div>;
+      return <div className="app"><Consent userId={state.userId} onDone={() => setState({ kind: "home", userId: state.userId, name: "", invite: state.invite })} /></div>;
     case "home":
-      return <Shell userId={state.userId} name={state.name} />;
+      return <Shell userId={state.userId} name={state.name} invite={state.invite} />;
   }
 }
 
 const TOP: Tab[] = ["home", "today", "quiz", "book", "more"];
 
-function Shell({ userId, name }: { userId: string; name: string }) {
+function Shell({ userId, name, invite }: { userId: string; name: string; invite?: string }) {
+  const [inv, setInv] = useState(invite ?? "");
+  const [invErr, setInvErr] = useState("");
   const [stack, setStack] = useState<Tab[]>(["home"]);
   const [whatsNew, setWhatsNew] = useState(false);
   const tab = stack[stack.length - 1];
@@ -100,6 +106,11 @@ function Shell({ userId, name }: { userId: string; name: string }) {
     try { localStorage.setItem("seen_version", APP_VERSION); } catch { /* ігноруємо */ }
   };
 
+  const acceptNow = async () => {
+    const r = await acceptInvite(inv);
+    if (r.error) return setInvErr(r.error);
+    setInv(""); setStack(["home", "circles", `cc:${r.id}` as Tab]);
+  };
   const latest = CHANGELOG[0];
   return (
     <div className="app">
@@ -107,6 +118,8 @@ function Shell({ userId, name }: { userId: string; name: string }) {
         : tab === "today" ? <CheckIn userId={userId} name={name} />
         : tab === "quiz" ? <Questionnaire userId={userId} />
         : tab === "book" ? <Book onNav={push} />
+        : tab === "circles" ? <Circles onNav={push} onBack={back} />
+        : tab.startsWith("cc:") ? <Circle id={tab.slice(3)} userId={userId} onBack={back} />
         : tab === "flags" ? <Flags userId={userId} onBack={back} />
         : tab.startsWith("ch:") ? <Chapter id={tab.slice(3)} userId={userId} onBack={back} />
         : tab === "about" ? <About onBack={back} />
@@ -116,7 +129,19 @@ function Shell({ userId, name }: { userId: string; name: string }) {
           <button key={t} className={root === t ? "on" : ""} aria-current={root === t ? "page" : undefined} onClick={() => switchTab(t)}><span aria-hidden="true">{ico}</span>{label}</button>
         ))}
       </nav>
-      {whatsNew && (
+      {inv && (
+        <div className="modal">
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Запрошення в коло">
+            <div className="big" aria-hidden="true">💌</div>
+            <h1>Тебе запросили в коло</h1>
+            <p>Це спільний простір для вас обох (чи кількох людей). Нічого не стане видимим, поки ти сам не вирішиш поділитись картою.</p>
+            {invErr && <p className="err" role="alert">{invErr}</p>}
+            <button className="primary" onClick={acceptNow}>Приєднатись</button>
+            <button className="secondary" onClick={() => { setInv(""); setInvErr(""); }}>Не зараз</button>
+          </div>
+        </div>
+      )}
+      {whatsNew && !inv && (
         <div className="modal" onClick={closeWhatsNew}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label="Що нового" onClick={(e) => e.stopPropagation()}>
             <div className="big">✨</div>
