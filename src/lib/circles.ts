@@ -9,7 +9,8 @@ const ERR: Record<string, string> = {
   invite_invalid: "Запрошення недійсне, прострочене або вже використане. Попроси нове.",
   circle_full: "У колі вже 8 людей, більше не вміщається.",
   circle_closed: "Це коло вже закрите.",
-  circle_limit_reached: "Ти вже створив(ла) 5 кіл. Закрий одне, щоб створити нове.",
+  circle_limit_reached: "Ти вже створив(ла) 5 кіл. Вийди з якогось, щоб створити нове.",
+  too_many_invites: "Забагато активних запрошень. Скористайся вже надісланим або зачекай, поки старі прострочаться.",
   not_a_member: "Ти не в цьому колі.",
   not_authenticated: "Потрібно увійти заново: закрий і відкрий застосунок.",
 };
@@ -19,7 +20,8 @@ export function friendly(msg: string): string {
 }
 
 export async function listCircles(): Promise<Circle[]> {
-  const { data } = await supabase.from("circles").select("id, name, circumstances, created_at").is("closed_at", null).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("circles").select("id, name, circumstances, created_at").is("closed_at", null).order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
   return (data ?? []) as Circle[];
 }
 
@@ -50,7 +52,8 @@ export async function shares(circle: string): Promise<Share[]> {
 
 // У коло йде лише підсумок за темами (1–5), а не відповіді.
 export async function shareMyMap(circle: string, userId: string): Promise<string | null> {
-  const { data } = await supabase.from("questionnaire_runs").select("answers, run_day").order("created_at", { ascending: false }).limit(1);
+  const { data, error: rErr } = await supabase.from("questionnaire_runs").select("answers, run_day").order("created_at", { ascending: false }).limit(1);
+  if (rErr) return "Не вдалося прочитати анкету. Спробуй ще раз.";
   const run = data?.[0];
   if (!run) return "Спершу пройди анкету.";
   const scores: Record<string, number> = {};
@@ -64,8 +67,7 @@ export async function unshare(circle: string, userId: string): Promise<boolean> 
   return !error;
 }
 
-export async function leave(circle: string, userId: string): Promise<boolean> {
-  await supabase.from("circle_shares").delete().eq("circle_id", circle).eq("user_id", userId);
-  const { error } = await supabase.from("memberships").update({ left_at: new Date().toISOString() }).eq("circle_id", circle).eq("user_id", userId);
+export async function leave(circle: string): Promise<boolean> {
+  const { error } = await supabase.rpc("leave_circle", { p_circle: circle });
   return !error;
 }

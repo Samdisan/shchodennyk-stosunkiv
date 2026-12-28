@@ -3,6 +3,10 @@ interface TgWebApp {
   initData: string;
   ready(): void;
   expand(): void;
+  close?(): void;
+  disableVerticalSwipes?(): void;
+  setHeaderColor?(c: string): void;
+  setBackgroundColor?(c: string): void;
   themeParams: Record<string, string>;
   initDataUnsafe?: { start_param?: string };
   openTelegramLink?(url: string): void;

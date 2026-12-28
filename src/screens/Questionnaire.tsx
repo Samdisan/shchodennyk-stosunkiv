@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { localDay } from "../lib/dates";
 import { supabase } from "../lib/supabase";
 import { AREAS, SCALE, areaScore, type Answers } from "../data/questionnaire";
 
@@ -13,30 +14,44 @@ export default function Questionnaire({ userId }: { userId: string }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
+  const queue = useRef<PromiseLike<unknown>>(Promise.resolve());
+  const lastTap = useRef(0);
 
   async function load() {
-    const { data } = await supabase.from("questionnaire_runs").select("created_at, answers").order("created_at", { ascending: false }).limit(2);
+    await queue.current;
+    const { data, error: e1 } = await supabase.from("questionnaire_runs").select("created_at, answers").order("created_at", { ascending: false }).limit(2);
+    const { data: d, error: e2 } = await supabase.from("questionnaire_drafts").select("idx, answers").maybeSingle();
+    if (e1 || e2) return setFailed(true);
+    setFailed(false);
     setRuns((data as Run[]) ?? []);
-    const { data: d } = await supabase.from("questionnaire_drafts").select("idx, answers").maybeSingle();
-    setDraft(d ? { idx: d.idx, answers: d.answers as Answers } : null);
+    setDraft(d && d.idx > 0 ? { idx: d.idx, answers: d.answers as Answers } : null);
   }
   function saveDraft(i: number, a: Answers) {
-    supabase.from("questionnaire_drafts").upsert({ user_id: userId, idx: i, answers: a }, { onConflict: "user_id" }).then(() => {});
+    // по черзі, щоб старіша чернетка не перекрила новішу
+    queue.current = queue.current.then(() => supabase.from("questionnaire_drafts").upsert({ user_id: userId, idx: i, answers: a }, { onConflict: "user_id" }));
   }
   useEffect(() => { load(); }, []);
 
   async function finish(a: Answers) {
     setBusy(true); setError("");
-    const { error } = await supabase.from("questionnaire_runs").insert({ user_id: userId, answers: a });
-    setBusy(false);
-    if (!error || error.code === "23505") await supabase.from("questionnaire_drafts").delete().eq("user_id", userId);
-    if (error && error.code !== "23505") return setError("Не вдалося зберегти. Спробуй ще раз.");
-    if (error) setError("Сьогодні ти вже проходив(ла) анкету, нова спроба буде завтра. Показую, що вийшло зараз.");
+    // друга спроба того самого дня замінює першу
+    const { error } = await supabase.from("questionnaire_runs").upsert(
+      { user_id: userId, run_day: localDay(), answers: a, created_at: new Date().toISOString() },
+      { onConflict: "user_id,run_day" },
+    );
+    if (error) { setBusy(false); return setError("Не вдалося зберегти. Натисни відповідь ще раз."); }
+    await queue.current;
+    await supabase.from("questionnaire_drafts").delete().eq("user_id", userId);
     await load();
+    setBusy(false);
     setMode("result");
   }
 
   function answer(v: number | null) {
+    // подвійний дотик не має відповідати одразу на два питання
+    if (busy || Date.now() - lastTap.current < 250) return;
+    lastTap.current = Date.now();
     const item = ITEMS[idx];
     const next = { ...answers };
     if (v === null) delete next[item.id]; else next[item.id] = v;
@@ -44,6 +59,7 @@ export default function Questionnaire({ userId }: { userId: string }) {
     if (idx + 1 < ITEMS.length) { setIdx(idx + 1); saveDraft(idx + 1, next); } else finish(next);
   }
 
+  if (failed && mode !== "run") return <main><p className="err" role="alert">Не вдалося завантажити анкету. Перевір зв'язок.</p><button className="primary" onClick={load}>Спробувати ще раз</button></main>;
   if (runs === null) return <main><p className="hint">Завантаження…</p></main>;
 
   if (mode === "run") {
@@ -61,7 +77,7 @@ export default function Questionnaire({ userId }: { userId: string }) {
           <button disabled={!item.skippable} onClick={() => answer(null)}>Пропустити</button>
           <button onClick={async () => { saveDraft(idx, answers); await load(); setMode("intro"); }}>На паузу</button>
         </div>
-        {error && <p className="err">{error}</p>}
+        {error && <p className="err" role="alert">{error}</p>}
       </main>
     );
   }
@@ -100,7 +116,8 @@ function Result({ runs, error, onBack }: { runs: Run[]; error: string; onBack: (
   if (!cur) return <main><p>Результатів ще нема.</p><button className="secondary" onClick={onBack}>Назад</button></main>;
   const scored = AREAS.map((a) => ({ a, s: areaScore(a, cur.answers), p: prev ? areaScore(a, prev.answers) : null })).filter((x) => x.s !== null) as { a: typeof AREAS[number]; s: number; p: number | null }[];
   const sorted = [...scored].sort((x, y) => x.s - y.s);
-  const low = sorted.slice(0, 2); const high = sorted.slice(-2).reverse();
+  // «тримає» лише те, що справді вище середини, «поговорити» лише те, що не ідеально
+  const low = sorted.filter((x) => x.s < 4).slice(0, 2); const high = sorted.filter((x) => x.s >= 3.5).slice(-2).reverse();
   return (
     <main>
       <div className="eyebrow">{new Date(cur.created_at).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}</div>
@@ -121,10 +138,10 @@ function Result({ runs, error, onBack }: { runs: Run[]; error: string; onBack: (
         })}
       </div>
       <div className="cols">
-        <div className="card soft"><h3>Що тримає</h3>{high.map((x) => <p key={x.a.id} style={{ margin: "2px 0", fontSize: 14 }}>{x.a.icon} {x.a.title}</p>)}</div>
-        <div className="card soft"><h3>Поговорити</h3>{low.map((x) => <p key={x.a.id} style={{ margin: "2px 0", fontSize: 14 }}>{x.a.icon} {x.a.title}</p>)}</div>
+        <div className="card soft"><h3>Що тримає</h3>{high.map((x) => <p key={x.a.id} style={{ margin: "2px 0", fontSize: 14 }}>{x.a.icon} {x.a.title}</p>)}{!high.length && <p className="hint" style={{ margin: 0 }}>Зараз опори бракує</p>}</div>
+        <div className="card soft"><h3>Поговорити</h3>{low.map((x) => <p key={x.a.id} style={{ margin: "2px 0", fontSize: 14 }}>{x.a.icon} {x.a.title}</p>)}{!low.length && <p className="hint" style={{ margin: 0 }}>Нічого гострого</p>}</div>
       </div>
-      <p className="hint" style={{ marginTop: 8, fontSize: 12 }}>Це зріз одного дня з твого боку, а не вирок. {prev ? "Стрілки: зміна від попереднього разу." : "Пройди ще раз за кілька тижнів, і побачиш динаміку."}</p>
+      <p className="hint" style={{ marginTop: 8, fontSize: 13 }}>Це зріз одного дня з твого боку, а не вирок. {prev ? "Стрілки: зміна від попереднього разу." : "Пройди ще раз за кілька тижнів, і побачиш динаміку."}</p>
       <button className="secondary" style={{ marginTop: "auto" }} onClick={onBack}>Назад</button>
     </main>
   );

@@ -12,7 +12,7 @@ function monthsSince(iso: string): number {
 export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
   const [last, setLast] = useState<string | null | undefined>(undefined);
   const [done, setDone] = useState<Record<string, boolean>>({});
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string> | null>(null);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -24,9 +24,9 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
       setLast(r.data?.[0]?.created_at ?? null);
       setNotes(n);
       const d: Record<string, boolean> = {};
-      for (const k of Object.keys(n)) if (!k.includes(":") && n[k].trim()) d[k] = true;
+      for (const k of Object.keys(n)) if (!k.includes(":") && k !== "flags" && n[k].trim()) d[k] = true;
       setDone(d);
-    })().catch(() => setLast(null));
+    })().catch(() => { setLast(null); setMsg("Не вдалося завантажити. Перевір зв'язок і відкрий «Книгу» ще раз."); });
   }, []);
 
   const m = last ? monthsSince(last) : null;
@@ -45,13 +45,13 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
 
       <div className="tiles">
         {CHAPTERS.map((c, idx) => {
-          const lk = lockFor(idx, notes);
+          const lk = notes ? lockFor(idx, notes) : { open: true, reason: "" };
           return (
             <button
               key={c.id}
               className={`paper tile9 ${lk.open ? "" : "locked"}`}
               aria-disabled={!lk.open}
-              onClick={() => (lk.open ? onNav(`ch:${c.id}` as Tab) : setMsg(lk.reason ?? ""))}
+              onClick={() => (!notes ? undefined : lk.open ? onNav(`ch:${c.id}` as Tab) : setMsg(lk.reason ?? ""))}
             >
               <span className="num" aria-hidden="true">{c.num}</span>
               <span className="emo" aria-hidden="true">{lk.open ? c.emoji : "🔒"}</span>
@@ -70,7 +70,7 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
       <button className="paper techcard" onClick={() => onNav("quiz")}>
         <span className="emo" aria-hidden="true">🔧</span>
         <span className="grow"><b className="serif">Техогляд стосунків</b><small>{techSub}</small></span>
-        <span className="go">›</span>
+        <span className="go" aria-hidden="true">›</span>
       </button>
     </main>
   );

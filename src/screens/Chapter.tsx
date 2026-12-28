@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../data/book";
-import { loadNote, loadNotes, saveNote } from "../lib/notes";
-import { doneKey, lockFor } from "../lib/unlock";
+import { loadNotes, markDone, saveNote } from "../lib/notes";
+import { lockFor } from "../lib/unlock";
 
 export function PageBody({ p }: { p: { title: string; lead?: string; items?: string[]; mark?: string; foot?: string } }) {
   return (
@@ -23,36 +23,55 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
   const [i, setI] = useState(0);
   const [note, setNote] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "fail">("idle");
-  const loaded = useRef(false);
+  const pending = useRef<string | null>(null); // текст, який ще не відправлено
   const timer = useRef<number | undefined>(undefined);
+  const start = useRef<[number, number] | null>(null);
   const [lock, setLock] = useState<string | null | undefined>(undefined); // undefined — ще перевіряємо
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    loaded.current = false;
-    setI(0);
-    setLock(undefined);
-    (async () => {
-      const all = await loadNotes();
-      const idx = CHAPTERS.findIndex((c) => c.id === id);
-      const lk = lockFor(idx, all);
-      if (!lk.open) { setLock(lk.reason ?? "Глава поки закрита."); return; }
-      setLock(null);
+    let alive = true;
+    setI(0); setLock(undefined); setFailed(false);
+    loadNotes().then((all) => {
+      if (!alive) return;
+      const lk = lockFor(CHAPTERS.findIndex((c) => c.id === id), all);
+      if (!lk.open) return setLock(lk.reason ?? "Глава поки закрита.");
       setNote(all[id] ?? "");
-      loaded.current = true;
-    })();
+      setLock(null);
+    }).catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, [id, attempt]);
+
+  const flush = async () => {
+    window.clearTimeout(timer.current);
+    if (pending.current === null) return;
+    const v = pending.current;
+    pending.current = null;
+    const ok = await saveNote(userId, id, v);
+    if (!ok && pending.current === null) pending.current = v; // лишаємо, щоб спробувати ще раз
+    setState(pending.current === null ? "saved" : ok ? "saving" : "fail");
+  };
+  // не губимо останні слова, якщо вийти з глави чи згорнути застосунок
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") void flush(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => { document.removeEventListener("visibilitychange", onHide); void flush(); };
   }, [id]);
 
-  // дійшов до нотаток = глава завершена; час фіксуємо один раз
+  // дійшов до нотаток = глава завершена
   const reachedEnd = ch ? i === ch.pages.length : false;
-  useEffect(() => {
-    if (!reachedEnd || lock !== null) return;
-    (async () => {
-      if (!(await loadNote(doneKey(id)))) await saveNote(userId, doneKey(id), new Date().toISOString());
-    })();
-  }, [reachedEnd, lock, id, userId]);
+  useEffect(() => { if (reachedEnd && lock === null) void markDone(userId, id); }, [reachedEnd, lock, id, userId]);
 
   if (!ch) return <main><p>Такої глави немає.</p></main>;
 
+  if (failed) return (
+    <main className="bookmain chap">
+      <div className="chaphead"><button className="backlink" onClick={onBack}>‹ Книга</button></div>
+      <p className="err" role="alert">Не вдалося завантажити главу. Перевір зв'язок.</p>
+      <button className="primary" onClick={() => setAttempt((n) => n + 1)}>Спробувати ще раз</button>
+    </main>
+  );
   if (lock === undefined) return <main className="bookmain chap"><p className="hint">Завантаження…</p></main>;
   if (lock) return (
     <main className="bookmain chap">
@@ -65,20 +84,25 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
 
   const edit = (v: string) => {
     setNote(v);
-    if (!loaded.current) return;
+    pending.current = v;
     setState("saving");
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(async () => setState((await saveNote(userId, id, v)) ? "saved" : "fail"), 700);
+    timer.current = window.setTimeout(() => void flush(), 700);
   };
 
-  let sx = 0;
   return (
     <main
       className="bookmain chap"
-      onTouchStart={(e) => { sx = e.touches[0].clientX; }}
+      onTouchStart={(e) => {
+        const inText = (e.target as HTMLElement).closest("textarea");
+        start.current = inText ? null : [e.touches[0].clientX, e.touches[0].clientY];
+      }}
       onTouchEnd={(e) => {
-        const dx = e.changedTouches[0].clientX - sx;
-        if (Math.abs(dx) < 60) return;
+        if (!start.current) return;
+        const dx = e.changedTouches[0].clientX - start.current[0];
+        const dy = e.changedTouches[0].clientY - start.current[1];
+        start.current = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
         if (dx < 0) setI((v) => Math.min(total - 1, v + 1)); else setI((v) => Math.max(0, v - 1));
       }}
     >
@@ -92,8 +116,8 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
           <>
             <h2 className="ptitle serif">Місце для нотаток</h2>
             <p className="plead">Пиши для себе. Бачиш тільки ти.</p>
-            <textarea className="paperarea" aria-label="Нотатки до глави" value={note} onChange={(e) => edit(e.target.value)} placeholder="Що відгукнулось? Що хочеться сказати партнеру?" />
-            <div className="savestate" role="status" aria-live="polite">{state === "saving" ? "Зберігаю…" : state === "saved" ? "Збережено ✓" : state === "fail" ? "Не вдалося зберегти" : ""}</div>
+            <textarea className="paperarea" aria-label="Нотатки до глави" value={note} maxLength={20000} onChange={(e) => edit(e.target.value)} placeholder="Що відгукнулось? Що хочеться сказати партнеру?" />
+            <div className="savestate" role="status" aria-live="polite">{state === "saving" ? "Зберігаю…" : state === "saved" ? "Збережено ✓" : state === "fail" ? "Не збережено. Допиши щось або перевір зв'язок." : ""}</div>
           </>
         ) : (
           <PageBody p={ch.pages[i]} />

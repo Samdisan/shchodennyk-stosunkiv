@@ -13,4 +13,5 @@ export function setZoom(z: string) {
 
 export function applyZoom(z: string = getZoom()) {
   document.documentElement.style.setProperty("--z", z);
+  document.documentElement.classList.toggle("bigtext", z === "1.3");
 }

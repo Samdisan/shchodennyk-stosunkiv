@@ -19,10 +19,13 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   async function load() {
-    const { data } = await supabase.from("checkins").select("day, mood, closeness, tags, note").order("day", { ascending: false }).limit(7);
+    const { data, error } = await supabase.from("checkins").select("day, mood, closeness, tags, note").order("day", { ascending: false }).limit(7);
+    if (error) { setFailed(true); return; }
+    setFailed(false);
     const list = data ?? [];
     setRows(list.map((r) => ({ day: r.day, mood: r.mood, closeness: r.closeness })));
     const t = list.find((r) => r.day === today);
@@ -41,9 +44,11 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
     if (error) return setError("Не вдалося зберегти. Спробуй ще раз.");
     await load(); setStep(DONE);
   }
-  const advance = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setStep((s) => Math.min(s + 1, 3)), 200); };
+  // лише з того кроку, де натиснули: інакше швидке «Далі» перескакує питання
+  const advance = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setStep((s) => (s === step ? s + 1 : s)), 200); };
   const toggle = (t: string) => setTags((c) => (c.includes(t) ? c.filter((x) => x !== t) : [...c, t]));
 
+  if (failed) return <main><p className="err" role="alert">Не вдалося завантажити записи. Перевір зв'язок.</p><button className="primary" onClick={load}>Спробувати ще раз</button></main>;
   if (!ready) return <main><p className="hint">Завантаження…</p></main>;
   const first = name.split(" ")[0];
 
@@ -71,7 +76,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
         <p className="q">Який у тебе сьогодні настрій?</p>
         <div className="row faces big">
           {MOODS.map(([e, l], i) => (
-            <button key={i} className={mood === i + 1 ? "on" : ""} onClick={() => { setMood(i + 1); advance(); }}>{e}<small>{l}</small></button>
+            <button key={i} className={mood === i + 1 ? "on" : ""} aria-pressed={mood === i + 1} onClick={() => { setMood(i + 1); advance(); }}>{e}<small>{l}</small></button>
           ))}
         </div>
         <p className="hint" style={{ marginTop: 14 }}>Хвилина на себе. Пропущені дні нічого не псують.</p>
@@ -81,7 +86,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
         <p className="q">Наскільки ти зараз близько до людини поруч?</p>
         <div className="row nums">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} className={closeness === n ? "on" : ""} onClick={() => { setCloseness(n); advance(); }}>
+            <button key={n} className={closeness === n ? "on" : ""} aria-pressed={closeness === n} onClick={() => { setCloseness(n); advance(); }}>
               <span aria-label={`Близькість ${n} з 5`}>{n}</span><small>{n === 1 ? "далеко" : n === 5 ? "дуже" : "\u00a0"}</small>
             </button>
           ))}
@@ -99,7 +104,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
       {step === 3 && (<>
         <p className="q">Хочеш щось дописати?</p>
         <textarea className="fillbox" value={note} maxLength={5000} placeholder="Необов'язково. Це бачиш лише ти." onChange={(e) => setNote(e.target.value)} />
-        {error && <p className="err">{error}</p>}
+        {error && <p className="err" role="alert">{error}</p>}
       </>)}
 
       <div className="foot">

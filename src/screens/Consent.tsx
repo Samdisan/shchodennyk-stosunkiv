@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import Intro from "./Intro";
+import { deleteAccount } from "../lib/account";
 
 export const CONSENT_VERSION = "2026-12";
 
-export default function Consent({ userId, onDone }: { userId: string; onDone: () => void }) {
+export default function Consent({ userId, onDone, onDeleted }: { userId: string; onDone: () => void; onDeleted: () => void }) {
   const [adult, setAdult] = useState(false);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,6 +24,13 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
     setBusy(false);
     if (error) return setError("Не вдалося зберегти. Спробуй ще раз.");
     onDone();
+  }
+
+  async function removeMe() {
+    setBusy(true);
+    const ok = await deleteAccount();
+    setBusy(false);
+    if (ok) onDeleted(); else setError("Не вдалося видалити обліковий запис. Спробуй ще раз.");
   }
 
   if (step === 0) return <Intro onDone={() => setStep(1)} />;
@@ -61,7 +69,7 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <i>{agree ? "✓" : ""}</i><span>Погоджуюсь на обробку моїх даних, як описано вище</span>
       </label>
-      {error && <p className="err">{error}</p>}
+      {error && !minor && <p className="err" role="alert">{error}</p>}
 
       <div style={{ marginTop: "auto" }}>
         <button className="primary" disabled={!adult || !agree || busy} onClick={submit}>Далі</button>
@@ -77,8 +85,10 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
               Ми розробляємо версію для тих, кому ще немає 18. Ця поки лише для дорослих, бо в ній є теми, які варто
               обговорювати вже свідомо.
             </p>
-            <p className="hint">Нічого про тебе ми не зберегли й не збережемо.</p>
-            <button className="primary" onClick={() => setMinor(false)}>Зрозуміло</button>
+            <p className="hint">При вході створився обліковий запис з ім'ям і номером Telegram ID. Натисни «Видалити», і його не буде.</p>
+            {error && <p className="err" role="alert">{error}</p>}
+            <button className="primary" disabled={busy} onClick={removeMe}>Видалити й вийти</button>
+            <button className="secondary" onClick={() => setMinor(false)}>Повернутись</button>
           </div>
         </div>
       )}

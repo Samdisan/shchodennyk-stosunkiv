@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { localDay } from "../lib/dates";
+import { localDay, plural } from "../lib/dates";
 import { APP_VERSION } from "../data/changelog";
 
-export type Tab = "home" | "today" | "quiz" | "more" | "about" | "book" | "flags" | "circles" | `ch:${string}` | `cc:${string}`;
+export type Tab = "home" | "today" | "quiz" | "more" | "about" | "data" | "book" | "flags" | "circles" | `ch:${string}` | `cc:${string}`;
 const MOODS = ["😞", "😕", "😐", "🙂", "😊"];
 const TOTAL_Q = 24;
 
@@ -28,17 +28,20 @@ const SOON = ["💞 Спогади й дати", "🗣️ Розмови", "🎯
 
 export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) => void }) {
   const [d, setD] = useState<Data | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     (async () => {
       const [c, r, dr] = await Promise.all([
-        supabase.from("checkins").select("day, mood").order("day", { ascending: false }).limit(30),
+        supabase.from("checkins").select("day, mood").order("day", { ascending: false }).limit(366),
         supabase.from("questionnaire_runs").select("created_at").order("created_at", { ascending: false }).limit(1),
         supabase.from("questionnaire_drafts").select("idx").maybeSingle(),
       ]);
+      if (c.error || r.error || dr.error) return setFailed(true);
       const rows = c.data ?? [];
+      const from = localDay(new Date(Date.now() - 6 * 864e5));
       const today = rows.find((x) => x.day === localDay());
-      const week = rows.slice(0, 7).map((x) => x.mood as number);
+      const week = rows.filter((x) => (x.day as string) >= from).map((x) => x.mood as number);
       setD({
         days: rows.map((x) => x.day as string),
         todayMood: today ? (today.mood as number) : null,
@@ -57,11 +60,11 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
       <div className="eyebrow">{new Date().toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" })}</div>
       <h1>{first ? `Привіт, ${first}` : "Привіт"}</h1>
 
-      {!d ? <p className="hint">Завантаження…</p> : (
+      {failed ? <p className="err" role="alert">Не вдалося завантажити записи. Перевір зв'язок і відкрий «Головну» ще раз.</p> : !d ? <p className="hint">Завантаження…</p> : (
         <>
           <div className="stats">
-            <div className="stat"><b>{streak(d.days)}</b><small>днів поспіль</small></div>
-            <div className="stat"><b>{weekCount}</b><small>записів за тиждень</small></div>
+            <div className="stat"><b>{streak(d.days)}</b><small>{plural(streak(d.days), "день", "дні", "днів")} поспіль</small></div>
+            <div className="stat"><b>{weekCount}</b><small>{plural(weekCount, "запис", "записи", "записів")} за тиждень</small></div>
             <div className="stat"><b>{d.avgMood ? MOODS[Math.round(d.avgMood) - 1] : "—"}</b><small>настрій тижня</small></div>
           </div>
 
@@ -71,7 +74,7 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
               <b>{d.todayMood ? "Сьогодні записано" : "Сьогодні ще не записано"}</b>
               <small>{d.todayMood ? `Настрій ${MOODS[d.todayMood - 1]}. Можна дописати.` : "Хвилина на чек-ін."}</small>
             </span>
-            <span className="go">›</span>
+            <span className="go" aria-hidden="true">›</span>
           </button>
 
           <div className="duogrid">
@@ -85,7 +88,7 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
                   : "Ще не проходив(ла). Три хвилини."}
               </small>
             </span>
-            <span className="go">›</span>
+            <span className="go" aria-hidden="true">›</span>
           </button>
 
           <button className="card action duo" onClick={() => onNav("circles")}>
