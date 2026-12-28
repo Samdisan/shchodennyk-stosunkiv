@@ -23,6 +23,9 @@ function Hero() {
       <circle className="blob b1" cx="96" cy="76" r="50" fill="url(#hg)" opacity=".9" />
       <circle className="blob b2" cx="146" cy="76" r="50" fill="#e0795f" opacity=".5" />
       <path className="beat" d="M121 94 C98 78 105 58 121 67 C137 58 144 78 121 94Z" fill="#fff" />
+      <text className="rise r1" x="108" y="62" fontSize="13" fill="#b4467a">♥</text>
+      <text className="rise r2" x="130" y="58" fontSize="10" fill="#e0795f">♥</text>
+      <text className="rise r3" x="120" y="64" fontSize="8" fill="#b4467a">♥</text>
       <circle className="dot d1" cx="30" cy="36" r="5" fill="#b4467a" opacity=".5" />
       <circle className="dot d2" cx="212" cy="46" r="4" fill="#e0795f" opacity=".7" />
       <circle className="dot d3" cx="200" cy="124" r="6" fill="#b4467a" opacity=".35" />

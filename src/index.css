@@ -181,3 +181,7 @@ textarea.fillbox { flex: 1; min-height: 80px; resize: none; }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .slide, .whochip, .whatrow, .b1, .b2, .beat, .dot { animation: none; } }
 @media (max-height: 600px) { .slide h1 { font-size: 20px; } .hero { max-height: 26vh; } .whochip { padding: 8px; } .whatrow { padding: 7px 12px; } }
+.rise { opacity: 0; animation: rise 3.6s ease-in infinite; }
+.r2 { animation-delay: 1.2s; } .r3 { animation-delay: 2.4s; }
+@keyframes rise { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-46px); } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
