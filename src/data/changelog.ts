@@ -1,5 +1,5 @@
 // Версія застосунку й історія змін. Оновлюй при кожному релізі.
-export const APP_VERSION = "0.4.0";
+export const APP_VERSION = "0.4.1";
 
 export interface Release {
   version: string;
@@ -9,6 +9,14 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.4.1",
+    date: "2026-12-28",
+    title: "Єдиний стиль",
+    changes: [
+      "Увесь застосунок у стилі паперового щоденника: бузкова обкладинка, картки з рваним краєм, шрифт із засічками",
+    ],
+  },
   {
     version: "0.4.0",
     date: "2026-12-28",

@@ -208,7 +208,7 @@ textarea.fillbox { flex: 1; min-height: 80px; resize: none; }
 /* ===== Книга: стиль паперового щоденника ===== */
 :root { --violet: #5d3fa8; --lilac: #b58ad3; --paper: #f4ecdd; --ink: #2b2433; }
 .serif { font-family: "Lora", Georgia, "Times New Roman", serif; }
-main.bookmain { background: linear-gradient(165deg, #6a49b5 0%, #8d63c4 55%, #b58ad3 100%); color: #fff; max-width: none; padding: 16px 16px 10px; }
+main.bookmain { max-width: none; padding: 16px 16px 10px; }
 .bookmain > * { max-width: 520px; width: 100%; margin-left: auto; margin-right: auto; }
 .bookhead { text-align: center; margin-bottom: 10px; }
 .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
@@ -287,3 +287,55 @@ main.bookmain { background: linear-gradient(165deg, #6a49b5 0%, #8d63c4 55%, #b5
   .flagrow { padding: 5px 10px; font-size: 12.5px; }
   .flagbox { width: 22px; height: 22px; }
 }
+
+/* ===== Єдиний стиль: бузкова обкладинка + паперові картки (весь застосунок) ===== */
+:root {
+  --violet: #5d3fa8; --paper: #f4ecdd; --ink: #2b2433;
+  --bg: #7a56bd; --text: #fff; --hint: rgba(255,255,255,.82); --card: var(--paper);
+  --accent: #ffe6f6; --accent2: #f3c4ea; --accent-soft: rgba(255,255,255,.16); --line: rgba(255,255,255,.28);
+}
+html, body { background: #7a56bd; }
+.app { background: linear-gradient(165deg, #6a49b5 0%, #8d63c4 55%, #b58ad3 100%); color: #fff; font-family: "Lora", Georgia, "Times New Roman", serif; }
+button, textarea, input { font-family: inherit; }
+h1, .q, .relhead b, .action b, .lead, .stat b { font-family: "Lora", Georgia, serif; font-weight: 600; }
+h1 { letter-spacing: 0; }
+.eyebrow { color: #f3d8ff; }
+.back { color: #fff; }
+.err { color: #ffd1cc; }
+/* усе, що лежить на «папері»: темний текст і фіолетові акценти */
+.card, .stat, .opt, .tile, .promise, .whochip, .tick, .strip div, .badge, .soonrow span, .sheet, textarea,
+.faces button, .nums button, .chip, .pager button, .hist {
+  --text: var(--ink); --hint: #6b5f78; --accent: var(--violet); --accent2: #8d63c4;
+  --accent-soft: rgba(93,63,168,.12); --line: rgba(43,36,51,.18); color: var(--ink);
+}
+.card, .stat, .promise { border-radius: 6px; clip-path: polygon(0 3px, 6% 0, 14% 2px, 23% 0, 33% 3px, 44% 1px, 55% 3px, 66% 0, 77% 2px, 88% 0, 95% 3px, 100% 1px, 100% calc(100% - 2px), 93% 100%, 82% calc(100% - 3px), 70% calc(100% - 1px), 58% 100%, 46% calc(100% - 3px), 34% calc(100% - 1px), 22% 100%, 11% calc(100% - 2px), 0 calc(100% - 1px)); }
+.card.soft { background: #ece0f4; }
+.opt, .faces button, .nums button, .chip, .tick, .whochip, .strip div, .pager button, .soonrow span, .badge { background: var(--paper); }
+.chip { border-color: rgba(43,36,51,.2); }
+.chip.on, .faces button.on, .nums button.on, .opt.on, .tick.on { background: #e5d8f3; }
+.chip.on { background: var(--violet); color: #fff; }
+.whatrow { background: rgba(255,255,255,.16); color: #fff; }
+.whatrow small { color: rgba(255,255,255,.85); }
+.shield { background: rgba(255,255,255,.2); }
+.shield::after { border-color: #fff; }
+.tick.on i { background: var(--violet); border-color: var(--violet); }
+.progress { background: rgba(255,255,255,.28); }
+.progress i, .bar .fill { background: linear-gradient(90deg, #8d63c4, #5d3fa8); }
+.progress i { background: linear-gradient(90deg, #fff, #f3c4ea); }
+.bar .track { background: rgba(93,63,168,.16); }
+textarea { background: var(--paper); border-color: rgba(43,36,51,.2); }
+.primary { background: #fff; color: var(--violet); box-shadow: 0 6px 18px rgba(30,10,70,.3); }
+.secondary { background: rgba(255,255,255,.2); color: #fff; }
+.sheet { background: var(--paper); font-family: "Lora", Georgia, serif; }
+.sheet .primary { background: var(--violet); color: #fff; box-shadow: none; }
+.sheet .secondary { background: rgba(93,63,168,.12); color: var(--violet); }
+.modal { background: rgba(30,12,60,.6); }
+.tabs { background: rgba(58,32,108,.88); border-top: 1px solid rgba(255,255,255,.15); }
+.tabs button { color: rgba(255,255,255,.7); font-family: system-ui, sans-serif; }
+.tabs button.on { color: #fff; background: rgba(255,255,255,.2); }
+.minirow button, .verlink, .pager { color: rgba(255,255,255,.85); }
+.dots i { background: rgba(255,255,255,.4); }
+.dots i.on { background: #fff; }
+.up { color: #2e8b57; } .down { color: #b5502f; }
+.hero { filter: drop-shadow(0 6px 14px rgba(30,10,70,.35)); }
+.lead, .sub { color: #fff; }
