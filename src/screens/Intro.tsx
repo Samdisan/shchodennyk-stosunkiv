@@ -75,7 +75,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
           <div className="whatlist">
             {WHAT.map(([e, t, s], k) => (
               <div className="whatrow" style={{ animationDelay: `${k * 90}ms` }} key={t}>
-                <span className="ico">{e}</span>
+                <span className="ico" aria-hidden="true">{e}</span>
                 <span><b>{t}</b><small>{s}</small></span>
               </div>
             ))}
@@ -84,7 +84,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         </>)}
       </div>
 
-      <div className="dots">
+      <div className="dots" aria-hidden="true">
         {[0, 1, 2].map((k) => <i key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}
       </div>
       <button className="primary" style={{ marginTop: 10 }} onClick={next}>{i < last ? "Далі" : "Почати"}</button>

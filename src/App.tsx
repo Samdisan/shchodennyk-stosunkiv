@@ -111,14 +111,14 @@ function Shell({ userId, name }: { userId: string; name: string }) {
         : tab.startsWith("ch:") ? <Chapter id={tab.slice(3)} userId={userId} onBack={back} />
         : tab === "about" ? <About onBack={back} />
         : <More onNav={push} />}
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Головне меню">
         {([["home", "🏠", "Головна"], ["today", "🌙", "Сьогодні"], ["quiz", "🧭", "Анкета"], ["book", "📖", "Книга"], ["more", "☰", "Ще"]] as const).map(([t, ico, label]) => (
-          <button key={t} className={root === t ? "on" : ""} onClick={() => switchTab(t)}><span>{ico}</span>{label}</button>
+          <button key={t} className={root === t ? "on" : ""} aria-current={root === t ? "page" : undefined} onClick={() => switchTab(t)}><span aria-hidden="true">{ico}</span>{label}</button>
         ))}
       </nav>
       {whatsNew && (
         <div className="modal" onClick={closeWhatsNew}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Що нового" onClick={(e) => e.stopPropagation()}>
             <div className="big">✨</div>
             <h1>Оновлення {latest.version}</h1>
             <ul className="changes">{latest.changes.map((c) => <li key={c}>{c}</li>)}</ul>

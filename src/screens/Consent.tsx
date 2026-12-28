@@ -46,7 +46,7 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
       <div className="promises">
         {PROMISES.map(([e, t, d], k) => (
           <div className="promise" style={{ animationDelay: `${k * 90}ms` }} key={t}>
-            <span className="ico">{e}</span>
+            <span className="ico" aria-hidden="true">{e}</span>
             <span><b>{t}</b><small>{d}</small></span>
           </div>
         ))}
@@ -70,8 +70,8 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
 
       {minor && (
         <div className="modal" onClick={() => setMinor(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="big">🌱</div>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Версія для молодших" onClick={(e) => e.stopPropagation()}>
+            <div className="big" aria-hidden="true">🌱</div>
             <h1>Для тебе буде окрема версія</h1>
             <p>
               Ми розробляємо версію для тих, кому ще немає 18. Ця поки лише для дорослих, бо в ній є теми, які варто

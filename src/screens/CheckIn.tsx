@@ -82,7 +82,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
         <div className="row nums">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} className={closeness === n ? "on" : ""} onClick={() => { setCloseness(n); advance(); }}>
-              {n}<small>{n === 1 ? "далеко" : n === 5 ? "дуже" : "\u00a0"}</small>
+              <span aria-label={`Близькість ${n} з 5`}>{n}</span><small>{n === 1 ? "далеко" : n === 5 ? "дуже" : "\u00a0"}</small>
             </button>
           ))}
         </div>
@@ -91,7 +91,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
       {step === 2 && (<>
         <p className="q">Що було в дні?</p>
         <div className="chips">
-          {TAGS.map((t) => (<button key={t} className={"chip" + (tags.includes(t) ? " on" : "")} onClick={() => toggle(t)}>{t}</button>))}
+          {TAGS.map((t) => (<button key={t} className={"chip" + (tags.includes(t) ? " on" : "")} aria-pressed={tags.includes(t)} onClick={() => toggle(t)}>{t}</button>))}
         </div>
         <p className="hint" style={{ marginTop: 14 }}>Можна обрати кілька або жодного.</p>
       </>)}

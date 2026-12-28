@@ -66,7 +66,7 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
           </div>
 
           <button className="card action" onClick={() => onNav("today")}>
-            <span className="ico">🌙</span>
+            <span className="ico" aria-hidden="true">🌙</span>
             <span className="grow">
               <b>{d.todayMood ? "Сьогодні записано" : "Сьогодні ще не записано"}</b>
               <small>{d.todayMood ? `Настрій ${MOODS[d.todayMood - 1]}. Можна дописати.` : "Хвилина на чек-ін."}</small>
@@ -75,7 +75,7 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
           </button>
 
           <button className="card action" onClick={() => onNav("quiz")}>
-            <span className="ico">🧭</span>
+            <span className="ico" aria-hidden="true">🧭</span>
             <span className="grow">
               <b>Анкета</b>
               <small>

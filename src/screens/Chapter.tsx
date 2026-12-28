@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../data/book";
-import { loadNote, saveNote } from "../lib/notes";
+import { loadNote, loadNotes, saveNote } from "../lib/notes";
+import { doneKey, lockFor } from "../lib/unlock";
 
 export function PageBody({ p }: { p: { title: string; lead?: string; items?: string[]; mark?: string; foot?: string } }) {
   return (
@@ -24,15 +25,41 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
   const [state, setState] = useState<"idle" | "saving" | "saved" | "fail">("idle");
   const loaded = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+  const [lock, setLock] = useState<string | null | undefined>(undefined); // undefined — ще перевіряємо
 
   useEffect(() => {
     loaded.current = false;
     setI(0);
-    loadNote(id).then((t) => { setNote(t); loaded.current = true; });
+    setLock(undefined);
+    (async () => {
+      const all = await loadNotes();
+      const idx = CHAPTERS.findIndex((c) => c.id === id);
+      const lk = lockFor(idx, all);
+      if (!lk.open) { setLock(lk.reason ?? "Глава поки закрита."); return; }
+      setLock(null);
+      setNote(all[id] ?? "");
+      loaded.current = true;
+    })();
   }, [id]);
+
+  // дійшов до нотаток = глава завершена; час фіксуємо один раз
+  const reachedEnd = ch ? i === ch.pages.length : false;
+  useEffect(() => {
+    if (!reachedEnd || lock !== null) return;
+    (async () => {
+      if (!(await loadNote(doneKey(id)))) await saveNote(userId, doneKey(id), new Date().toISOString());
+    })();
+  }, [reachedEnd, lock, id, userId]);
 
   if (!ch) return <main><p>Такої глави немає.</p></main>;
 
+  if (lock === undefined) return <main className="bookmain chap"><p className="hint">Завантаження…</p></main>;
+  if (lock) return (
+    <main className="bookmain chap">
+      <div className="chaphead"><button className="backlink" onClick={onBack}>‹ Книга</button><span className="kicker">Глава {ch.num}</span></div>
+      <div className="paper page"><h2 className="ptitle serif">🔒 Ще закрито</h2><p className="plead">{lock}</p><p className="pfoot">Так ти встигаєш прожити прочитане, а не проскролити його.</p></div>
+    </main>
+  );
   const total = ch.pages.length + 1; // остання сторінка — нотатки
   const isNotes = i === ch.pages.length;
 
@@ -65,15 +92,16 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
           <>
             <h2 className="ptitle serif">Місце для нотаток</h2>
             <p className="plead">Пиши для себе. Бачиш тільки ти.</p>
-            <textarea className="paperarea" value={note} onChange={(e) => edit(e.target.value)} placeholder="Що відгукнулось? Що хочеться сказати партнеру?" />
-            <div className="savestate">{state === "saving" ? "Зберігаю…" : state === "saved" ? "Збережено ✓" : state === "fail" ? "Не вдалося зберегти" : ""}</div>
+            <textarea className="paperarea" aria-label="Нотатки до глави" value={note} onChange={(e) => edit(e.target.value)} placeholder="Що відгукнулось? Що хочеться сказати партнеру?" />
+            <div className="savestate" role="status" aria-live="polite">{state === "saving" ? "Зберігаю…" : state === "saved" ? "Збережено ✓" : state === "fail" ? "Не вдалося зберегти" : ""}</div>
           </>
         ) : (
           <PageBody p={ch.pages[i]} />
         )}
       </div>
 
-      <div className="dots">{Array.from({ length: total }, (_, k) => <i key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</div>
+      <p className="sr" role="status">Сторінка {i + 1} з {total}</p>
+      <div className="dots" aria-hidden="true">{Array.from({ length: total }, (_, k) => <i key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</div>
       <div className="navrow">
         <button className="ghostbtn" disabled={i === 0} onClick={() => setI(i - 1)}>Назад</button>
         {isNotes

@@ -50,8 +50,8 @@ export default function Flags({ userId, onBack }: { userId: string; onBack: () =
               {FLAGS.slice(p * PER, p * PER + PER).map((t, j) => {
                 const k = p * PER + j;
                 return (
-                  <button key={k} className={`flagrow ${on.includes(k) ? "on" : ""}`} onClick={() => toggle(k)}>
-                    <span className="flagbox">{on.includes(k) ? "🚩" : ""}</span>
+                  <button key={k} className={`flagrow ${on.includes(k) ? "on" : ""}`} aria-pressed={on.includes(k)} onClick={() => toggle(k)}>
+                    <span className="flagbox" aria-hidden="true">{on.includes(k) ? "🚩" : ""}</span>
                     <span>{t}</span>
                   </button>
                 );
@@ -61,7 +61,7 @@ export default function Flags({ userId, onBack }: { userId: string; onBack: () =
         )}
       </div>
 
-      <div className="dots">{[0, 1, 2].map((k) => <i key={k} className={k === p ? "on" : ""} onClick={() => setP(k)} />)}</div>
+      <div className="dots" aria-hidden="true">{[0, 1, 2].map((k) => <i key={k} className={k === p ? "on" : ""} onClick={() => setP(k)} />)}</div>
       <div className="navrow">
         <button className="ghostbtn" disabled={p === 0} onClick={() => setP(p - 1)}>Назад</button>
         {result ? <button className="lightbtn" onClick={onBack}>До книги</button> : <button className="lightbtn" onClick={() => setP(p + 1)}>Далі</button>}
