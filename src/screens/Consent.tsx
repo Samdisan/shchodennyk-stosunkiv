@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
+import { INTRO } from "../data/about";
 
 export const CONSENT_VERSION = "2026-12";
 
@@ -26,7 +27,14 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
   return (
     <main>
       <div className="eyebrow">Щоденник Стосунків</div>
-      <h1>Перш ніж почати</h1>
+      <h1>Привіт!</h1>
+      <div className="card soft">
+        <p style={{ marginTop: 0 }}>{INTRO.lead}</p>
+        <p><b>Для кого.</b> {INTRO.who}</p>
+        <p style={{ marginBottom: 0 }}><b>Що всередині.</b> {INTRO.what}</p>
+      </div>
+
+      <h2>Перш ніж почати</h2>
       <p className="hint">Тут буде чутливе: настрій, думки, інколи інтимне. Тому нам потрібна твоя явна згода.</p>
 
       <div className="card">

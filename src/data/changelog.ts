@@ -1,5 +1,5 @@
 // Версія застосунку й історія змін. Оновлюй при кожному релізі.
-export const APP_VERSION = "0.3.0";
+export const APP_VERSION = "0.3.1";
 
 export interface Release {
   version: string;
@@ -9,6 +9,15 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.3.1",
+    date: "2026-12-28",
+    title: "Знайомство й бот",
+    changes: [
+      "Екран привітання з описом: для кого застосунок і навіщо",
+      "Бот у Telegram: кнопка «Відкрити щоденник», кнопка меню, той самий опис",
+    ],
+  },
   {
     version: "0.3.0",
     date: "2026-12-17",
