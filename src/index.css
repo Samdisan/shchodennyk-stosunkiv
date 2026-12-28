@@ -149,3 +149,35 @@ textarea.fillbox { flex: 1; min-height: 80px; resize: none; }
 .bars .bar .top { font-size: 12.5px; gap: 6px; white-space: nowrap; }
 .bars .bar .top > span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .bars .bar .top > span:last-child { flex: none; }
+
+/* Привітання: слайди, ілюстрація, анімація */
+.center { text-align: center; }
+.sub { color: var(--hint); font-size: 15px; margin: 4px 8px 0; }
+.slide { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; animation: slidein .35s ease both; }
+.slide h1 { font-size: 24px; margin: 0; }
+.hero { width: min(80%, 260px); max-height: 32vh; margin: 0 auto; display: block; }
+.blob { transform-box: fill-box; transform-origin: center; }
+.b1 { animation: drift 5s ease-in-out infinite; }
+.b2 { animation: drift 5s ease-in-out infinite reverse; }
+.beat { transform-box: fill-box; transform-origin: center; animation: beat 2.2s ease-in-out infinite; }
+.dot { animation: floaty 4s ease-in-out infinite; }
+.d2 { animation-delay: .8s; } .d3 { animation-delay: 1.6s; } .d4 { animation-delay: 2.4s; }
+.whogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.whochip { background: var(--card); border-radius: 16px; padding: 12px 10px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; animation: pop .4s ease both; }
+.whochip span { font-size: 22px; }
+.whatlist { display: flex; flex-direction: column; gap: 8px; }
+.whatrow { background: var(--accent-soft); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; animation: pop .4s ease both; }
+.whatrow .ico { font-size: 26px; }
+.whatrow b { display: block; font-size: 15px; }
+.whatrow small { color: var(--hint); font-size: 13px; }
+.badge { display: inline-block; background: var(--card); border-radius: 99px; padding: 6px 14px; font-size: 13px; color: var(--hint); }
+.dots { display: flex; justify-content: center; gap: 8px; padding-top: 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .25s, background .25s; cursor: pointer; }
+.dots i.on { width: 24px; background: var(--accent); }
+@keyframes slidein { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes drift { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .slide, .whochip, .whatrow, .b1, .b2, .beat, .dot { animation: none; } }
+@media (max-height: 600px) { .slide h1 { font-size: 20px; } .hero { max-height: 26vh; } .whochip { padding: 8px; } .whatrow { padding: 7px 12px; } }

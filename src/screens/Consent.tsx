@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
-import { INTRO } from "../data/about";
+import Intro from "./Intro";
 
 export const CONSENT_VERSION = "2026-12";
 
@@ -25,19 +25,7 @@ export default function Consent({ userId, onDone }: { userId: string; onDone: ()
     onDone();
   }
 
-  if (step === 0) {
-    return (
-      <main>
-        <div className="eyebrow">Щоденник Стосунків</div>
-        <h1>Привіт!</h1>
-        <p className="lead">{INTRO.lead}</p>
-        <div className="card soft"><p style={{ margin: 0 }}><b>Для кого.</b> {INTRO.who}</p></div>
-        <div className="card soft"><p style={{ margin: 0 }}><b>Що всередині.</b> {INTRO.what}</p></div>
-        <p className="hint">{INTRO.adults}</p>
-        <button className="primary" style={{ marginTop: "auto" }} onClick={() => setStep(1)}>Далі</button>
-      </main>
-    );
-  }
+  if (step === 0) return <Intro onDone={() => setStep(1)} />;
 
   return (
     <main>
