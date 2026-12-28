@@ -7,6 +7,9 @@ import Questionnaire from "./screens/Questionnaire";
 import Home, { type Tab } from "./screens/Home";
 import More from "./screens/More";
 import About from "./screens/About";
+import Book from "./screens/Book";
+import Chapter from "./screens/Chapter";
+import Flags from "./screens/Flags";
 import { APP_VERSION, CHANGELOG } from "./data/changelog";
 
 type State =
@@ -65,7 +68,7 @@ export default function App() {
   }
 }
 
-const TOP: Tab[] = ["home", "today", "quiz", "more"];
+const TOP: Tab[] = ["home", "today", "quiz", "book", "more"];
 
 function Shell({ userId, name }: { userId: string; name: string }) {
   const [stack, setStack] = useState<Tab[]>(["home"]);
@@ -103,10 +106,13 @@ function Shell({ userId, name }: { userId: string; name: string }) {
       {tab === "home" ? <Home name={name} onNav={push} />
         : tab === "today" ? <CheckIn userId={userId} name={name} />
         : tab === "quiz" ? <Questionnaire userId={userId} />
+        : tab === "book" ? <Book onNav={push} />
+        : tab === "flags" ? <Flags userId={userId} onBack={back} />
+        : tab.startsWith("ch:") ? <Chapter id={tab.slice(3)} userId={userId} onBack={back} />
         : tab === "about" ? <About onBack={back} />
         : <More onNav={push} />}
       <nav className="tabs">
-        {([["home", "🏠", "Головна"], ["today", "🌙", "Сьогодні"], ["quiz", "🧭", "Анкета"], ["more", "☰", "Ще"]] as const).map(([t, ico, label]) => (
+        {([["home", "🏠", "Головна"], ["today", "🌙", "Сьогодні"], ["quiz", "🧭", "Анкета"], ["book", "📖", "Книга"], ["more", "☰", "Ще"]] as const).map(([t, ico, label]) => (
           <button key={t} className={root === t ? "on" : ""} onClick={() => switchTab(t)}><span>{ico}</span>{label}</button>
         ))}
       </nav>
