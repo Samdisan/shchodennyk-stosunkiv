@@ -19,7 +19,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
 
   async function load() {
     const { data } = await supabase.from("checkins").select("day, mood, closeness, tags, note").order("day", { ascending: false }).limit(7);
