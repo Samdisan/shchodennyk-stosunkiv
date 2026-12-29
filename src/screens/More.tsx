@@ -27,7 +27,7 @@ export default function More({ onNav }: { onNav: (t: Tab) => void }) {
       </button>
       <h2>Зручність</h2>
       <A11yToggle />
-      <p className="hint">Шрифт без засічок, чіткий контраст, більші кнопки, без анімацій.</p>
+      <p className="hint sub2">Шрифт без засічок, чіткий контраст, більші кнопки, без анімацій.</p>
       <h2>Розмір тексту</h2>
       <div className="row zoomrow" role="group" aria-label="Розмір тексту">
         {ZOOMS.map(([v, l]) => (

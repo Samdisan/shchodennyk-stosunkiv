@@ -509,3 +509,7 @@ html.a11y, html.a11y body { background: #fff; }
 .a11y .legend.a { background: #3b1f7a; } .a11y .legend.b { background: #8a3b00; }
 .a11y .monthbars i.none { background: #777; }
 .a11y .hero { display: none; }
+
+/* перемикач не повинен виштовхувати екран за межі */
+html:not(.a11y) .a11ybtn { min-height: 40px; margin: 0 0 4px; padding: 6px 14px; font-size: 14px; }
+@media (max-height: 660px) { html:not(.a11y) .zoomrow ~ *, html:not(.a11y) main:has(.zoomrow) h2 { margin-top: 8px; } html:not(.a11y) main:has(> .a11ybtn) .sub2 { display: none; } }
