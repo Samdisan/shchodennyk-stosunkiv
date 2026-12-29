@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { INTRO } from "../data/about";
+import A11yToggle from "./A11yToggle";
 
 const WHO = [
   ["💑", "У парі"], ["📍", "На відстані"], ["🎖️", "З військовим"],
@@ -88,6 +89,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         {[0, 1, 2].map((k) => <i key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}
       </div>
       <button className="primary" style={{ marginTop: 10 }} onClick={next}>{i < last ? "Далі" : "Почати"}</button>
+      {i === 0 && <A11yToggle />}
     </main>
   );
 }

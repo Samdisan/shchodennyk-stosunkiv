@@ -7,8 +7,10 @@ import '@fontsource/lora/latin-600.css'
 import './index.css'
 import App from './App.tsx'
 import { applyZoom } from './lib/zoom'
+import { applyA11y } from './lib/a11y'
 
 applyZoom()
+applyA11y()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -15,6 +15,7 @@ import Circle from "./screens/Circle";
 import Data from "./screens/Data";
 import Code from "./screens/Code";
 import { runBack } from "./lib/back";
+import { applyA11y } from "./lib/a11y";
 import { acceptInvite } from "./lib/circles";
 import { APP_VERSION, CHANGELOG } from "./data/changelog";
 
@@ -54,6 +55,7 @@ export default function App() {
         tg.setHeaderColor?.("#4b2f94");
         tg.setBackgroundColor?.("#5a3ba3");
       } catch { /* старі версії Telegram */ }
+      applyA11y(); // кольори шапки під обраний режим
 
       const res = await fetch(authFunctionUrl, {
         method: "POST",

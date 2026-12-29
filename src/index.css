@@ -443,3 +443,69 @@ main > .chips .chip.on, .zoomrow .chip.on { background: #fff; border-color: #fff
 .sharebox blockquote { margin: 8px 0; padding: 8px 10px; background: rgba(93,63,168,.1); border-radius: 8px; white-space: pre-wrap; }
 .sharebox blockquote b { display: block; }
 .sharebtn { border: 0; background: none; font: inherit; font-weight: 600; color: var(--violet); padding: 8px 0 0; cursor: pointer; }
+
+.a11ybtn { display: block; width: 100%; margin: 8px 0; padding: 12px 14px; min-height: 48px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.7); background: transparent; color: #fff; font: 600 16px system-ui, sans-serif; text-align: left; cursor: pointer; }
+
+/* ===== Режим доступності (орієнтир: WCAG 2.2 AA) ===== */
+html.a11y, html.a11y body { background: #fff; }
+.a11y { --bg: #fff; --text: #111; --hint: #333; --card: #fff; --paper: #fff; --ink: #111; --violet: #3b1f7a; --accent: #3b1f7a; --accent2: #3b1f7a; --accent-soft: #ece6f8; --line: #555; }
+.a11y *, .a11y *::before { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; font-style: normal !important; animation: none !important; transition: none !important; letter-spacing: normal !important; text-transform: none !important; text-shadow: none !important; }
+.a11y .app { background: #fff; color: #111; }
+.a11y main { scrollbar-width: thin; line-height: 1.5; }
+
+/* картки: прямі краї, видима рамка замість тіні та рваного паперу */
+.a11y .card, .a11y .stat, .a11y .paper, .a11y .promise, .a11y .whochip, .a11y .whatrow, .a11y .tick, .a11y .strip div, .a11y .sharebox blockquote { clip-path: none; box-shadow: none; filter: none; background: #fff; color: #111; border: 2px solid #555; border-radius: 12px; --text: #111; --hint: #333; }
+.a11y .card.soft, .a11y .card.hero9, .a11y .tile9.whole { background: #ece6f8; border-color: #3b1f7a; }
+.a11y .tile9.warn { background: #fdeceb; border-color: #8a1c10; }
+.a11y .sheet { background: #fff; color: #111; border-top: 3px solid #111; --text: #111; --hint: #333; max-height: 90%; overflow-y: auto; }
+
+/* текст не менший за 16 px */
+.a11y p, .a11y li, .a11y small, .a11y .hint, .a11y .eyebrow, .a11y .kicker, .a11y .plead, .a11y .pfoot, .a11y .plist li, .a11y .savestate, .a11y .err, .a11y .note, .a11y .badge, .a11y .verlink, .a11y .monthaxis, .a11y .legendrow, .a11y .bars .bar .top, .a11y .bar .top, .a11y .tick, .a11y .check, .a11y .opt, .a11y .chip, .a11y .flagrow, .a11y .backlink, .a11y .sub, .a11y .lead { font-size: 16px; line-height: 1.5; }
+.a11y .hint, .a11y .eyebrow, .a11y .kicker, .a11y .sub, .a11y .lead, .a11y .card small, .a11y .stat small, .a11y .plead, .a11y .pfoot, .a11y .techcard small, .a11y .savestate, .a11y .monthaxis, .a11y .bookhead .hint, .a11y .faces button small, .a11y .nums button small, .a11y .flagcount span, .a11y .up, .a11y .down { color: #333; opacity: 1; }
+.a11y .err { color: #8a1c10; font-weight: 600; }
+
+/* кнопки: не менші за 48 px, з рамкою */
+.a11y button { min-height: 48px; }
+.a11y .primary, .a11y .lightbtn, .a11y .sheet .primary { background: #3b1f7a; color: #fff; border: 2px solid #3b1f7a; box-shadow: none; }
+.a11y .secondary, .a11y .ghostbtn, .a11y .sheet .secondary, .a11y .backlink, .a11y .chip, .a11y .opt, .a11y .faces button, .a11y .nums button, .a11y .pager button, .a11y .minirow button, .a11y .flagrow, .a11y .a11ybtn { background: #fff; color: #111; border: 2px solid #555; }
+.a11y .chip.on, .a11y main > .chips .chip.on, .a11y .zoomrow .chip.on, .a11y .opt.on, .a11y .faces button.on, .a11y .nums button.on, .a11y .tick.on, .a11y .flagrow.on { background: #3b1f7a; border-color: #3b1f7a; color: #fff; box-shadow: none; transform: none; }
+.a11y .faces button.on small, .a11y .nums button.on small { color: #fff; }
+.a11y button:disabled, .a11y button[aria-disabled="true"] { opacity: 1; border-style: dashed; color: #444; background: #eee; }
+.a11y .tile9.locked { border-style: dashed; background: #eee; }
+.a11y .back, .a11y .verlink, .a11y .sharebtn { color: #3b1f7a; text-decoration: underline; }
+.a11y a { color: #3b1f7a; text-decoration: underline; }
+.a11y :focus-visible, .a11y .tick:focus-within { outline: 3px solid #b45309 !important; outline-offset: 2px; }
+.a11y textarea, .a11y input { background: #fff; color: #111; border: 2px solid #555; font-size: 16px; }
+.a11y .tick i { border-color: #555; }
+.a11y .tick.on i { border-color: #fff; }
+
+/* меню */
+.a11y .tabs { background: #fff; border-top: 2px solid #111; backdrop-filter: none; }
+.a11y .tabs button { color: #111; font-size: calc(14px / var(--z, 1)); }
+.a11y .tabs button.on { background: #3b1f7a; color: #fff; }
+
+/* все гортається, нічого не обрізається й не ховається на малих екранах */
+.a11y main > * { flex-shrink: 0; }
+.a11y .page { overflow: visible; flex: 0 0 auto; }
+.a11y .paperarea { flex: none; min-height: 200px; }
+.a11y .slide { flex: 0 0 auto; }
+.a11y .sub2, .a11y .card.duo small, .a11y .promise small, .a11y .bookhead .hint { display: block; }
+.a11y .duogrid, .a11y .bars, .a11y .tiles, .a11y .whogrid { grid-template-columns: minmax(0, 1fr); }
+.a11y .tile9.whole { grid-column: auto; }
+.a11y .tile9 b { font-size: 17px; }
+.a11y .stats { flex-direction: column; }
+.a11y .stat { flex: none; flex-direction: row; align-items: baseline; gap: 10px; text-align: left; }
+.a11y .bars .bar .top { white-space: normal; }
+.a11y .faces, .a11y .row { flex-wrap: wrap; }
+.a11y .faces button { min-width: 28%; }
+.a11y .navrow { flex: none; margin-top: 12px; }
+
+/* те, що трималось на кольорі */
+.a11y .dots { display: none; }
+.a11y .chap .sr { position: static; width: auto; height: auto; clip: auto; white-space: normal; text-align: center; margin: 8px 0; }
+.a11y .progress, .a11y .bar .track { background: #ddd; border: 1px solid #555; }
+.a11y .progress i, .a11y .bar .fill, .a11y .monthbars i, .a11y .fill.a { background: #3b1f7a; }
+.a11y .fill.b { background: repeating-linear-gradient(45deg, #8a3b00 0 6px, #c26a20 6px 10px); }
+.a11y .legend.a { background: #3b1f7a; } .a11y .legend.b { background: #8a3b00; }
+.a11y .monthbars i.none { background: #777; }
+.a11y .hero { display: none; }

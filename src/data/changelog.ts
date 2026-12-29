@@ -1,5 +1,5 @@
 // Версія застосунку й історія змін. Оновлюй при кожному релізі.
-export const APP_VERSION = "0.9.0";
+export const APP_VERSION = "0.10.0";
 
 export interface Release {
   version: string;
@@ -9,6 +9,16 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.10.0",
+    date: "2026-12-29",
+    title: "Режим доступності",
+    changes: [
+      "«Ще» → «Режим доступності»: шрифт без засічок і чіткий контраст",
+      "Більші кнопки та текст, без анімацій і рваних країв",
+      "Якщо в телефоні ввімкнено підвищений контраст, режим увімкнеться сам",
+    ],
+  },
   {
     version: "0.9.0",
     date: "2026-12-29",

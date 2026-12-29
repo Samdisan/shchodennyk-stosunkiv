@@ -1,6 +1,7 @@
 import { APP_VERSION } from "../data/changelog";
 import { useState } from "react";
 import type { Tab } from "./Home";
+import A11yToggle from "./A11yToggle";
 import { ZOOMS, getZoom, setZoom } from "../lib/zoom";
 
 export default function More({ onNav }: { onNav: (t: Tab) => void }) {
@@ -24,6 +25,9 @@ export default function More({ onNav }: { onNav: (t: Tab) => void }) {
         <span className="grow"><b>Є код?</b><small>Відкрити те, що тобі подарували</small></span>
         <span className="go" aria-hidden="true">›</span>
       </button>
+      <h2>Зручність</h2>
+      <A11yToggle />
+      <p className="hint">Шрифт без засічок, чіткий контраст, більші кнопки, без анімацій.</p>
       <h2>Розмір тексту</h2>
       <div className="row zoomrow" role="group" aria-label="Розмір тексту">
         {ZOOMS.map(([v, l]) => (

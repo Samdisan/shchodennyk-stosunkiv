@@ -1,3 +1,4 @@
+import A11yToggle from "./A11yToggle";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import Intro from "./Intro";
@@ -51,6 +52,7 @@ export default function Consent({ userId, returning, onDone, onDeleted }: { user
         </div>
       </div>
 
+      {returning && <A11yToggle />}
       {returning && <p style={{ margin: "0 0 8px" }}>Твої записи на місці. Ми точніше описали, хто має доступ до даних, тому просимо згоду ще раз.</p>}
 
       <div className="promises">
