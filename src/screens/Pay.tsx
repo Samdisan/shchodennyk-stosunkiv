@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PRICES, buy, hasCredit, type Product } from "../lib/pay";
 import { useBack } from "../lib/back";
 
-const TITLES: Record<Product, string> = { mood: "Ще один запис сьогодні", quiz: "Анкета раніше", chapter: "Глава без очікування" };
+const TITLES: Record<Product, string> = { mood: "Ще одна зміна сьогодні", quiz: "Анкета раніше", chapter: "Глава без очікування" };
 
 export default function Pay({ product, why, onPaid, onClose }: { product: Product; why: string; onPaid: () => void; onClose: () => void }) {
   const [busy, setBusy] = useState(false);

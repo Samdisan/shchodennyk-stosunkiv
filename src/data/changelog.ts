@@ -1,5 +1,5 @@
 // Версія застосунку й історія змін. Оновлюй при кожному релізі.
-export const APP_VERSION = "0.6.0";
+export const APP_VERSION = "0.6.1";
 
 export interface Release {
   version: string;
@@ -9,6 +9,15 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.6.1",
+    date: "2026-12-29",
+    title: "Настрій без лічильника",
+    changes: [
+      "Настрій: щодня новий запис і три безкоштовні зміни (виправити або додати ще один), далі 5 ⭐ за зміну",
+      "Коли оновлюються умови, більше не проганяємо через привітання спочатку",
+    ],
+  },
   {
     version: "0.6.0",
     date: "2026-12-28",

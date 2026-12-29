@@ -22,7 +22,7 @@ type State =
   | { kind: "outside" }
   | { kind: "deleted" }
   | { kind: "error"; message: string }
-  | { kind: "consent"; userId: string; name: string; invite?: string }
+  | { kind: "consent"; userId: string; returning: boolean; name: string; invite?: string }
   | { kind: "home"; userId: string; name: string; invite?: string };
 
 const ERRORS: Record<string, string> = {
@@ -76,7 +76,7 @@ export default function App() {
 
       const invite = freshInvite(tg.initDataUnsafe?.start_param);
       const ok = profile?.consent_at && profile?.adult_confirmed_at && profile?.consent_version === CONSENT_VERSION;
-      setState(ok ? { kind: "home", userId, name: profile?.display_name ?? "", invite } : { kind: "consent", userId, name: profile?.display_name ?? "", invite });
+      setState(ok ? { kind: "home", userId, name: profile?.display_name ?? "", invite } : { kind: "consent", userId, returning: !!profile?.consent_at && !!profile?.adult_confirmed_at, name: profile?.display_name ?? "", invite });
     })().catch((e) => setState({ kind: "error", message: String(e) }));
   }, []);
 
@@ -90,7 +90,7 @@ export default function App() {
     case "deleted":
       return <div className="app"><main><h1>Готово</h1><p>Твої дані видалено. Якщо відкриєш щоденник знову, він почнеться з чистого аркуша.</p><button className="primary" onClick={() => getTelegram()?.close?.()}>Закрити</button></main></div>;
     case "consent":
-      return <div className="app"><Consent userId={state.userId} onDeleted={() => setState({ kind: "deleted" })} onDone={() => {
+      return <div className="app"><Consent userId={state.userId} returning={state.returning} onDeleted={() => setState({ kind: "deleted" })} onDone={() => {
         try { localStorage.setItem("seen_version", APP_VERSION); } catch { /* сховище недоступне */ }
         setState({ kind: "home", userId: state.userId, name: state.name, invite: state.invite });
       }} /></div>;

@@ -5,13 +5,13 @@ import { deleteAccount } from "../lib/account";
 
 export const CONSENT_VERSION = "2026-12-28";
 
-export default function Consent({ userId, onDone, onDeleted }: { userId: string; onDone: () => void; onDeleted: () => void }) {
-  const [adult, setAdult] = useState(false);
+export default function Consent({ userId, returning, onDone, onDeleted }: { userId: string; returning: boolean; onDone: () => void; onDeleted: () => void }) {
+  const [adult, setAdult] = useState(returning); // 18+ уже підтверджено раніше
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [minor, setMinor] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(returning ? 1 : 0); // знайомим привітання вдруге не показуємо
 
   async function submit() {
     setBusy(true);
@@ -19,7 +19,7 @@ export default function Consent({ userId, onDone, onDeleted }: { userId: string;
     const now = new Date().toISOString();
     const { error } = await supabase
       .from("profiles")
-      .update({ adult_confirmed_at: now, consent_at: now, consent_version: CONSENT_VERSION })
+      .update(returning ? { consent_at: now, consent_version: CONSENT_VERSION } : { adult_confirmed_at: now, consent_at: now, consent_version: CONSENT_VERSION })
       .eq("id", userId);
     setBusy(false);
     if (error) return setError("Не вдалося зберегти. Спробуй ще раз.");
@@ -47,9 +47,11 @@ export default function Consent({ userId, onDone, onDeleted }: { userId: string;
         <div className="shield"><span>🛡️</span></div>
         <div>
           <div className="eyebrow" style={{ margin: 0 }}>Щоденник Стосунків</div>
-          <h1 style={{ margin: 0 }}>Перш ніж почати</h1>
+          <h1 style={{ margin: 0 }}>{returning ? "Оновили умови" : "Перш ніж почати"}</h1>
         </div>
       </div>
+
+      {returning && <p style={{ margin: "0 0 8px" }}>Твої записи на місці. Ми точніше описали, хто має доступ до даних, тому просимо згоду ще раз.</p>}
 
       <div className="promises">
         {PROMISES.map(([e, t, d], k) => (
@@ -61,10 +63,10 @@ export default function Consent({ userId, onDone, onDeleted }: { userId: string;
       </div>
       <p className="hint note">🌿 Це не терапія й не діагностика, застосунок не радить, лишатися разом чи ні.</p>
 
-      <label className={"tick" + (adult ? " on" : "")}>
+      {!returning && <label className={"tick" + (adult ? " on" : "")}>
         <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
         <i>{adult ? "✓" : ""}</i><span>Мені є 18 років</span>
-      </label>
+      </label>}
       <label className={"tick" + (agree ? " on" : "")}>
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <i>{agree ? "✓" : ""}</i><span>Погоджуюсь на обробку моїх даних, як описано вище</span>
@@ -72,8 +74,8 @@ export default function Consent({ userId, onDone, onDeleted }: { userId: string;
       {error && !minor && <p className="err" role="alert">{error}</p>}
 
       <div style={{ marginTop: "auto" }}>
-        <button className="primary" disabled={!adult || !agree || busy} onClick={submit}>Далі</button>
-        <button className="secondary" onClick={() => setMinor(true)}>Мені ще немає 18</button>
+        <button className="primary" disabled={!adult || !agree || busy} onClick={submit}>{returning ? "Продовжити" : "Далі"}</button>
+        {!returning && <button className="secondary" onClick={() => setMinor(true)}>Мені ще немає 18</button>}
       </div>
 
       {minor && (
