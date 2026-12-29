@@ -423,3 +423,16 @@ main > .chips .chip.on, .zoomrow .chip.on { background: #fff; border-color: #fff
 
 .tile9.whole { grid-column: span 2; background: #fff3c9; }
 .bigtext .tile9.whole { grid-column: span 1; }
+
+/* 0.8.0: головний екран і настрій за місяць */
+.card.hero9 { padding: 16px 14px; background: #fff3c9; }
+.hero9 .ico { font-size: 40px; }
+.hero9 b { font-size: 20px; line-height: 1.2; }
+.month { display: flex; flex-direction: column; gap: 4px; }
+.monthbars { display: flex; align-items: flex-end; gap: 2px; height: 64px; }
+.monthbars i { flex: 1; min-height: 4px; border-radius: 3px 3px 0 0; background: var(--violet); }
+.monthbars i.none { height: 4px; border-radius: 99px; background: rgba(93,63,168,.25); }
+.monthaxis { display: flex; justify-content: space-between; font-size: 13px; color: var(--hint); }
+.month small { font-size: 13px; color: var(--hint); }
+@media (max-height: 600px) { .hero9 .ico { font-size: 30px; } .hero9 b { font-size: 17px; } .monthbars { height: 48px; } }
+@media (max-height: 660px) { .card.hero9 { padding: 12px 14px; } .hero9 .ico { font-size: 34px; } .hero9 b { font-size: 18px; } }

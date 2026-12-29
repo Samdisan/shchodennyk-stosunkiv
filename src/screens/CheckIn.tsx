@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { localDay, plural, shortDay } from "../lib/dates";
+import { localDay, plural } from "../lib/dates";
 import { PRICES, hasCredit } from "../lib/pay";
 import Pay from "./Pay";
+import MoodMonth, { monthStart } from "./MoodMonth";
 
 const MOODS = [["😞", "важко"], ["😕", "так собі"], ["😐", "рівно"], ["🙂", "добре"], ["😊", "чудово"]];
 const TAGS = ["розмова", "побут", "разом", "самотньо", "вдячність", "напруга", "дружба", "пристрасть"];
@@ -28,7 +29,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
   const timer = useRef<number | undefined>(undefined);
 
   async function load() {
-    const { data, error } = await supabase.from("checkins").select("day, seq, mood, closeness, tags, note, edits").order("day", { ascending: false }).order("seq", { ascending: false }).limit(24);
+    const { data, error } = await supabase.from("checkins").select("day, seq, mood, closeness, tags, note, edits").gte("day", monthStart()).order("day", { ascending: false }).order("seq", { ascending: false }).limit(300);
     if (error) { setFailed(true); return; }
     setFailed(false);
     const list = data ?? [];
@@ -74,10 +75,7 @@ export default function CheckIn({ userId, name }: { userId: string; name: string
         <div className="eyebrow">{new Date().toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" })}</div>
         <h1>Сьогодні записано ✓</h1>
         <p className="hint">Настрій {MOODS[mood - 1]?.[0]} · близькість {closeness}{tags.length ? ` · ${tags.join(", ")}` : ""}</p>
-        <h2>Останні дні</h2>
-        <div className="strip">
-          {rows.slice(0, 7).reverse().map((r) => (<div key={`${r.day}#${r.seq}`}>{MOODS[r.mood - 1][0]}<small>{shortDay(r.day)}</small></div>))}
-        </div>
+        <MoodMonth rows={rows} />
         <div style={{ marginTop: "auto" }}>
           <p className="hint" role="status">{left > 0 ? `Сьогодні ще ${left} ${plural(left, "безкоштовна зміна", "безкоштовні зміни", "безкоштовних змін")}.` : `Безкоштовні зміни на сьогодні скінчились, далі ${PRICES.mood} ⭐ за кожну.`}</p>
           <button className="secondary" onClick={() => gate(edit)}>Змінити запис</button>

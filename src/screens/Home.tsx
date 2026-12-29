@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { localDay, plural } from "../lib/dates";
 import { APP_VERSION } from "../data/changelog";
+import { CHAPTERS } from "../data/book";
+import { loadNotes } from "../lib/notes";
+import { doneKey, lockFor } from "../lib/unlock";
+import { createCircle, listCircles } from "../lib/circles";
 
 export type Tab = "home" | "today" | "quiz" | "more" | "about" | "data" | "code" | "book" | "flags" | "circles" | `ch:${string}` | `cc:${string}`;
 const MOODS = ["😞", "😕", "😐", "🙂", "😊"];
@@ -24,11 +28,45 @@ function streak(days: string[]): number {
   return n;
 }
 
-const SOON = ["💞 Спогади й дати", "🗣️ Розмови", "🎯 Квести", "🎁 Подарунки", "🍷 Побачення", "📖 Книга образ"];
+// Головна дія дня: перша глава, яку ще не пройдено.
+function chapterCard(notes: Record<string, string> | null) {
+  if (!notes) return { emoji: "📖", title: "Книга", sub: "Дев'ять глав про вас.", to: "book" as Tab };
+  const i = CHAPTERS.findIndex((c) => !notes[doneKey(c.id)]);
+  if (i < 0) return { emoji: "📖", title: "Усі глави пройдено", sub: "Можна перечитати й дописати.", to: "book" as Tab };
+  const c = CHAPTERS[i];
+  const lock = lockFor(i, notes);
+  return {
+    emoji: lock.open ? c.emoji : "⏳",
+    title: `Глава ${c.num}. ${c.title}`,
+    sub: lock.open ? (notes[c.id]?.trim() ? "Продовжити з того, де спинились." : c.tag) : (lock.reason ?? "").replace(/ Дай.*$/, ""),
+    to: (lock.open ? `ch:${c.id}` : "book") as Tab,
+  };
+}
 
 export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) => void }) {
   const [d, setD] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
+  const [notes, setNotes] = useState<Record<string, string> | null>(null);
+  const [circles, setCircles] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [inviteErr, setInviteErr] = useState("");
+
+  useEffect(() => {
+    loadNotes().then(setNotes).catch(() => {});
+    listCircles().then((l) => setCircles(l.length)).catch(() => {});
+  }, []);
+
+  // поки не знаємо, чи є кола, нічого не створюємо: інакше вийшло б друге
+  const together = async () => {
+    if (circles !== 0) return onNav("circles");
+    if (busy) return;
+    setBusy(true); setInviteErr("");
+    const r = await createCircle("Ми вдвох", {});
+    setBusy(false);
+    if (r.error) return setInviteErr(r.error);
+    onNav(`cc:${r.id}` as Tab);
+  };
+  const ch = chapterCard(notes);
 
   useEffect(() => {
     (async () => {
@@ -68,6 +106,12 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
             <div className="stat"><b>{d.avgMood ? MOODS[Math.round(d.avgMood) - 1] : "—"}</b><small>настрій тижня</small></div>
           </div>
 
+          <button className="card action hero9" onClick={() => onNav(ch.to)}>
+            <span className="ico" aria-hidden="true">{ch.emoji}</span>
+            <span className="grow"><b>{ch.title}</b><small>{ch.sub}</small></span>
+            <span className="go" aria-hidden="true">›</span>
+          </button>
+
           <button className="card action" onClick={() => onNav("today")}>
             <span className="ico" aria-hidden="true">🌙</span>
             <span className="grow">
@@ -91,16 +135,15 @@ export default function Home({ name, onNav }: { name: string; onNav: (t: Tab) =>
             <span className="go" aria-hidden="true">›</span>
           </button>
 
-          <button className="card action duo" onClick={() => onNav("circles")}>
-            <span className="ico" aria-hidden="true">👥</span>
-            <span className="grow"><b>Кола</b><small>Ви разом: запрошення й порівняння</small></span>
-            <span className="go" aria-hidden="true">›</span>
+          <button className="card action duo" disabled={busy} onClick={together}>
+            <span className="ico" aria-hidden="true">{circles === 0 ? "💌" : "👥"}</span>
+            <span className="grow">
+              <b>{circles === 0 ? "Запросити партнера" : "Ви разом"}</b>
+              <small>{circles === 0 ? "Створю коло на двох" : "Кола, запрошення, порівняння"}</small>
+            </span>
           </button>
-
           </div>
-
-          <h2 className="soonh">Скоро</h2>
-          <div className="soonrow">{SOON.map((t) => <span key={t}>{t}</span>)}</div>
+          {inviteErr && <p className="err" role="alert">{inviteErr}</p>}
         </>
       )}
       <button className="verlink" onClick={() => onNav("about")}>Версія {APP_VERSION} · що нового</button>
