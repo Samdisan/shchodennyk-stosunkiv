@@ -1,5 +1,5 @@
 // Версія застосунку й історія змін. Оновлюй при кожному релізі.
-export const APP_VERSION = "0.10.0";
+export const APP_VERSION = "0.10.1";
 
 export interface Release {
   version: string;
@@ -9,6 +9,15 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.10.1",
+    date: "2026-12-29",
+    title: "Не так сліпить",
+    changes: [
+      "У режимі доступності фон тепер м'який, а не білий",
+      "Додано темний варіант; за замовчуванням як у Telegram",
+    ],
+  },
   {
     version: "0.10.0",
     date: "2026-12-29",

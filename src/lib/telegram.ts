@@ -7,6 +7,7 @@ interface TgWebApp {
   openInvoice?(url: string, cb: (status: string) => void): void;
   disableVerticalSwipes?(): void;
   setHeaderColor?(c: string): void;
+  colorScheme?: "light" | "dark";
   setBackgroundColor?(c: string): void;
   themeParams: Record<string, string>;
   initDataUnsafe?: { start_param?: string };
