@@ -71,3 +71,36 @@ export async function leave(circle: string): Promise<boolean> {
   const { error } = await supabase.rpc("leave_circle", { p_circle: circle });
   return !error;
 }
+
+export interface ChapterShare { user_id: string; body: string; shared_at: string }
+export interface ChapterShareState { circle: Circle; mine: ChapterShare | null; others: (ChapterShare & { name: string })[]; waiting: number }
+
+// Нотатка до глави в колі. Чужу сервер віддає лише тому, хто поділився своєю до тієї ж глави.
+export async function chapterShareState(chapter: string, userId: string): Promise<ChapterShareState[]> {
+  const circles = await listCircles();
+  return Promise.all(circles.map(async (circle) => {
+    const [s, w, m] = await Promise.all([
+      supabase.from("chapter_shares").select("user_id, body, shared_at").eq("circle_id", circle.id).eq("chapter_id", chapter),
+      supabase.rpc("chapter_share_waiting", { p_circle: circle.id, p_chapter: chapter }),
+      members(circle.id),
+    ]);
+    if (s.error || w.error) throw new Error((s.error ?? w.error)!.message);
+    const rows = (s.data ?? []) as ChapterShare[];
+    return {
+      circle,
+      mine: rows.find((r) => r.user_id === userId) ?? null,
+      others: rows.filter((r) => r.user_id !== userId).map((r) => ({ ...r, name: (m.find((x) => x.user_id === r.user_id)?.display_name || "Учасник").split(" ")[0] })),
+      waiting: w.data as number,
+    };
+  }));
+}
+
+export async function shareChapter(circle: string, userId: string, chapter: string, body: string): Promise<boolean> {
+  const { error } = await supabase.from("chapter_shares").upsert({ circle_id: circle, user_id: userId, chapter_id: chapter, body, shared_at: new Date().toISOString() }, { onConflict: "circle_id,user_id,chapter_id" });
+  return !error;
+}
+
+export async function unshareChapter(circle: string, userId: string, chapter: string): Promise<boolean> {
+  const { error } = await supabase.from("chapter_shares").delete().eq("circle_id", circle).eq("user_id", userId).eq("chapter_id", chapter);
+  return !error;
+}

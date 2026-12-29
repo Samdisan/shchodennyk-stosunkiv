@@ -436,3 +436,10 @@ main > .chips .chip.on, .zoomrow .chip.on { background: #fff; border-color: #fff
 .month small { font-size: 13px; color: var(--hint); }
 @media (max-height: 600px) { .hero9 .ico { font-size: 30px; } .hero9 b { font-size: 17px; } .monthbars { height: 48px; } }
 @media (max-height: 660px) { .card.hero9 { padding: 12px 14px; } .hero9 .ico { font-size: 34px; } .hero9 b { font-size: 18px; } }
+
+/* Глави удвох */
+.sheet.scroll { max-height: 85%; overflow-y: auto; overflow-wrap: anywhere; }
+.sharebox { border-top: 1px solid var(--line); padding-top: 6px; margin-bottom: 8px; }
+.sharebox blockquote { margin: 8px 0; padding: 8px 10px; background: rgba(93,63,168,.1); border-radius: 8px; white-space: pre-wrap; }
+.sharebox blockquote b { display: block; }
+.sharebtn { border: 0; background: none; font: inherit; font-weight: 600; color: var(--violet); padding: 8px 0 0; cursor: pointer; }

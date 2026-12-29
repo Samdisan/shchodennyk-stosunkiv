@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../data/book";
 import { loadNotes, markDone, saveNote } from "../lib/notes";
 import { lockFor } from "../lib/unlock";
+import ShareChapter from "./ShareChapter";
 
 export function PageBody({ p }: { p: { title: string; lead?: string; items?: string[]; mark?: string; foot?: string } }) {
   return (
@@ -29,6 +30,7 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
   const [lock, setLock] = useState<string | null | undefined>(undefined); // undefined — ще перевіряємо
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -94,7 +96,7 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
     <main
       className="bookmain chap"
       onTouchStart={(e) => {
-        const inText = (e.target as HTMLElement).closest("textarea");
+        const inText = (e.target as HTMLElement).closest("textarea, .modal");
         start.current = inText ? null : [e.touches[0].clientX, e.touches[0].clientY];
       }}
       onTouchEnd={(e) => {
@@ -115,15 +117,17 @@ export default function Chapter({ id, userId, onBack }: { id: string; userId: st
         {isNotes ? (
           <>
             <h2 className="ptitle serif">Місце для нотаток</h2>
-            <p className="plead">Пиши для себе. Інші користувачі цього не бачать.</p>
+            <p className="plead">Пиши для себе. Ніхто не бачить, поки сам не поділишся.</p>
             <textarea className="paperarea" aria-label="Нотатки до глави" value={note} maxLength={20000} onChange={(e) => edit(e.target.value)} placeholder="Що відгукнулось? Що хочеться сказати партнеру?" />
             <div className="savestate" role="status" aria-live="polite">{state === "saving" ? "Зберігаю…" : state === "saved" ? "Збережено ✓" : state === "fail" ? "Не збережено. Допиши щось або перевір зв'язок." : ""}</div>
+            <button className="sharebtn" onClick={() => { void flush(); setSharing(true); }}>💞 Глава удвох</button>
           </>
         ) : (
           <PageBody p={ch.pages[i]} />
         )}
       </div>
 
+      {sharing && <ShareChapter chapter={id} userId={userId} note={note} onClose={() => setSharing(false)} />}
       <p className="sr" role="status">Сторінка {i + 1} з {total}</p>
       <div className="dots" aria-hidden="true">{Array.from({ length: total }, (_, k) => <i key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</div>
       <div className="navrow">

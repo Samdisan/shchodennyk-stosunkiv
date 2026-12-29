@@ -7,16 +7,17 @@ export async function exportAll(userId: string): Promise<string> {
     if (error) throw new Error(error.message);
     return data;
   };
-  const [profile, checkins, questionnaire, draft, notes, shared, purchases] = await Promise.all([
+  const [profile, checkins, questionnaire, draft, notes, shared, sharedNotes, purchases] = await Promise.all([
     q("profiles", "display_name, language, timezone, adult_confirmed_at, consent_at, created_at", "id"),
     q("checkins", "day, seq, mood, closeness, tags, note"),
     q("questionnaire_runs", "run_day, answers"),
     q("questionnaire_drafts", "idx, answers"),
     q("book_notes", "key, body, updated_at"),
     q("circle_shares", "circle_id, scores, run_day, shared_at"),
+    q("chapter_shares", "circle_id, chapter_id, body, shared_at"),
     q("purchases", "product, stars, source, status, created_at, used_at"),
   ]);
-  return JSON.stringify({ exported_at: new Date().toISOString(), profile, checkins, questionnaire, draft, notes, shared, purchases }, null, 2);
+  return JSON.stringify({ exported_at: new Date().toISOString(), profile, checkins, questionnaire, draft, notes, shared, sharedNotes, purchases }, null, 2);
 }
 
 export async function deleteAccount(): Promise<boolean> {
