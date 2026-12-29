@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { loadNotes } from "../lib/notes";
 import { CHAPTERS, BOOK_INTRO } from "../data/book";
 import { lockFor } from "../lib/unlock";
+import { PRICES } from "../lib/pay";
 import Pay from "./Pay";
 import type { Tab } from "./Home";
 
@@ -16,6 +17,14 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
   const [notes, setNotes] = useState<Record<string, string> | null>(null);
   const [msg, setMsg] = useState("");
   const [pay, setPay] = useState<{ id: string; why: string } | null>(null);
+  const [whole, setWhole] = useState(false);
+  const unlockAll = async () => {
+    setWhole(false);
+    const { error } = await supabase.rpc("unlock_book");
+    if (error) return setMsg("Не вдалося відкрити «Книгу». Покупка збереглась, спробуй ще раз.");
+    try { setNotes(await loadNotes()); } catch { /* замки оновляться при наступному вході */ }
+    setMsg("Готово: усі глави відкриті. Читай не поспішаючи.");
+  };
 
   const unlock = async (id: string) => {
     setPay(null);
@@ -74,6 +83,12 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
           <span className="emo" aria-hidden="true">🚩</span>
           <b className="serif">Червоні прапорці</b>
         </button>
+        {notes && CHAPTERS.some((_, k) => !lockFor(k, notes).open) && (
+          <button className="paper tile9 whole" onClick={() => setWhole(true)}>
+            <span className="emo" aria-hidden="true">🗝️</span>
+            <b className="serif">Уся книга одразу · {PRICES.book} ⭐</b>
+          </button>
+        )}
       </div>
 
       <button className="paper techcard" onClick={() => onNav("quiz")}>
@@ -81,6 +96,7 @@ export default function Book({ onNav }: { onNav: (t: Tab) => void }) {
         <span className="grow"><b className="serif">Техогляд стосунків</b><small>{techSub}</small></span>
         <span className="go" aria-hidden="true">›</span>
       </button>
+      {whole && <Pay product="book" why="Усі дев'ять глав без очікування. Темп обираєш ти, але ми б радили не ковтати все за вечір." onPaid={unlockAll} onClose={() => setWhole(false)} />}
       {pay && <Pay product="chapter" why={pay.why} onPaid={() => unlock(pay.id)} onClose={() => setPay(null)} />}
     </main>
   );

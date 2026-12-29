@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import { getTelegram } from "./telegram";
 
 // Ціни лише для показу: справжню суму рахунку ставить сервер (функція stars-invoice).
-export const PRICES = { mood: 5, quiz: 25, chapter: 15 } as const;
+export const PRICES = { mood: 5, quiz: 25, chapter: 15, book: 100 } as const;
 export type Product = keyof typeof PRICES;
 
 /** Чи є оплачена, але ще не використана покупка. */
@@ -19,6 +19,7 @@ export async function buy(p: Product): Promise<string | null> {
   const tg = getTelegram();
   if (!tg?.openInvoice) return "Онови Telegram: ця версія не вміє платити зірками.";
   const { data, error } = await supabase.functions.invoke("stars-invoice", { body: { product: p } });
+  if (error && (error as { context?: Response }).context?.status === 409) return null; // уже відкрито раніше
   if (error || !data?.link) return "Не вдалося створити рахунок. Спробуй ще раз.";
   const status = await new Promise<string>((res) => tg.openInvoice!(data.link as string, res));
   if (status === "cancelled") return "";

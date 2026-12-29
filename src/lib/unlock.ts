@@ -16,7 +16,7 @@ function left(ms: number): string {
 }
 
 export function lockFor(index: number, notes: Record<string, string>, now = Date.now()): Lock {
-  if (index === 0 || notes[openKey(CHAPTERS[index].id)]) return { open: true };
+  if (index === 0 || notes[openKey("all")] || notes[openKey(CHAPTERS[index].id)]) return { open: true };
   const prev = CHAPTERS[index - 1];
   const ts = Date.parse(notes[doneKey(prev.id)] ?? "");
   if (Number.isNaN(ts)) return { open: false, reason: `Спершу заверши главу ${prev.num}: дійди до її нотаток.` };

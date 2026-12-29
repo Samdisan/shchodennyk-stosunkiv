@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { localDay, plural } from "../lib/dates";
 import { APP_VERSION } from "../data/changelog";
 
-export type Tab = "home" | "today" | "quiz" | "more" | "about" | "data" | "book" | "flags" | "circles" | `ch:${string}` | `cc:${string}`;
+export type Tab = "home" | "today" | "quiz" | "more" | "about" | "data" | "code" | "book" | "flags" | "circles" | `ch:${string}` | `cc:${string}`;
 const MOODS = ["😞", "😕", "😐", "🙂", "😊"];
 const TOTAL_Q = 24;
 

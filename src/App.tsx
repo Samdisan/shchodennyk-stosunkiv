@@ -13,6 +13,7 @@ import Flags from "./screens/Flags";
 import Circles from "./screens/Circles";
 import Circle from "./screens/Circle";
 import Data from "./screens/Data";
+import Code from "./screens/Code";
 import { runBack } from "./lib/back";
 import { acceptInvite } from "./lib/circles";
 import { APP_VERSION, CHANGELOG } from "./data/changelog";
@@ -105,7 +106,14 @@ function Shell({ userId, name, invite, onDeleted }: { userId: string; name: stri
   const [inv, setInv] = useState(invite ?? "");
   const [invBusy, setInvBusy] = useState(false);
   const [invErr, setInvErr] = useState("");
-  const [stack, setStack] = useState<Tab[]>(["home"]);
+  const [promo] = useState(() => {
+    // t.me/…?startapp=c_КОД: одразу відкриваємо екран коду, але лише один раз
+    const p = getTelegram()?.initDataUnsafe?.start_param ?? "";
+    if (!/^c_[A-HJ-NP-Z2-9]{8}$/.test(p)) return "";
+    try { if (localStorage.getItem("promo_done") === p) return ""; localStorage.setItem("promo_done", p); } catch { /* сховище недоступне */ }
+    return `${p.slice(2, 6)}-${p.slice(6)}`;
+  });
+  const [stack, setStack] = useState<Tab[]>(promo ? ["home", "code"] : ["home"]);
   const [whatsNew, setWhatsNew] = useState(false);
   const tab = stack[stack.length - 1];
   const root = TOP.includes(tab) ? tab : stack.filter((t) => TOP.includes(t)).pop() ?? "home";
@@ -158,6 +166,7 @@ function Shell({ userId, name, invite, onDeleted }: { userId: string; name: stri
         : tab.startsWith("cc:") ? <Circle id={tab.slice(3)} userId={userId} onBack={back} />
         : tab === "flags" ? <Flags userId={userId} onBack={back} />
         : tab.startsWith("ch:") ? <Chapter id={tab.slice(3)} userId={userId} onBack={back} />
+        : tab === "code" ? <Code initial={promo} onNav={push} onBack={back} />
         : tab === "data" ? <Data userId={userId} onBack={back} onDeleted={onDeleted} />
         : tab === "about" ? <About onBack={back} />
         : <More onNav={push} />}

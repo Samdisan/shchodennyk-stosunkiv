@@ -14,7 +14,7 @@ export async function exportAll(userId: string): Promise<string> {
     q("questionnaire_drafts", "idx, answers"),
     q("book_notes", "key, body, updated_at"),
     q("circle_shares", "circle_id, scores, run_day, shared_at"),
-    q("purchases", "product, stars, status, created_at, used_at"),
+    q("purchases", "product, stars, source, status, created_at, used_at"),
   ]);
   return JSON.stringify({ exported_at: new Date().toISOString(), profile, checkins, questionnaire, draft, notes, shared, purchases }, null, 2);
 }

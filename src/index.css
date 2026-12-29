@@ -420,3 +420,6 @@ main > .chips .chip.on, .zoomrow .chip.on { background: #fff; border-color: #fff
 .tile9 b { font-size: calc(13px * (1 + (var(--z, 1) - 1) / 3) / var(--z, 1)); overflow-wrap: anywhere; }
 .zoomrow .chip[aria-pressed="true"]::before { content: ""; }
 .bigtext .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.tile9.whole { grid-column: span 2; background: #fff3c9; }
+.bigtext .tile9.whole { grid-column: span 1; }
