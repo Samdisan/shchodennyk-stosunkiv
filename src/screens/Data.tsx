@@ -27,7 +27,7 @@ export default function Data({ userId, onBack, onDeleted }: { userId: string; on
     <main>
       <button className="back" onClick={onBack}>‹ Назад</button>
       <h1>Мої дані</h1>
-      {!text && <p style={{ margin: "0 0 8px", fontSize: 14 }}>Інші користувачі твоїх записів не бачать. Ми їх не читаємо, хоча технічно доступ до бази маємо. У коло йде лише те, чим ти сам поділишся: оцінки за темами й нотатки до глав.</p>}
+      {!text && <p style={{ margin: "0 0 8px", fontSize: 14 }}>Інші користувачі твоїх записів не бачать. Ми їх не читаємо, хоча технічно доступ до бази маємо. У коло йде лише те, чим ти сам поділишся: оцінки за темами, нотатки до глав і денний настрій.</p>}
       {text ? (
         <>
           <textarea className="fillbox" readOnly value={text} aria-label="Копія моїх даних" />

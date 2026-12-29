@@ -516,6 +516,13 @@ html.a11y, html.a11y body { background: var(--a-bg); }
 .a11y .monthbars i.none { background: var(--a-border); }
 .a11y .hero { display: none; }
 
+.card > b { display: block; margin-bottom: 4px; }
+.cmphead { margin-top: 4px; }
+.cmprow .primary { margin-top: 6px; }
+@media (max-height: 660px) { .card p.sub2 { display: none; } }
+@media (max-height: 600px) { .cmphead { display: none; } }
+html:not(.a11y) .cmprow .primary { padding: 11px; }
+
 /* перемикач не повинен виштовхувати екран за межі */
 html:not(.a11y) .a11ybtn { min-height: 40px; margin: 0 0 4px; padding: 6px 14px; font-size: 14px; }
 @media (max-height: 660px) { html:not(.a11y) .zoomrow ~ *, html:not(.a11y) main:has(.zoomrow) h2 { margin-top: 8px; } html:not(.a11y) main:has(> .a11ybtn) .sub2 { display: none; } }

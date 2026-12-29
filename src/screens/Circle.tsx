@@ -5,6 +5,7 @@ import { getTelegram } from "../lib/telegram";
 import { createInvite, leave, members as loadMembers, shareMyMap, shares as loadShares, unshare, type Circle as C, type Member, type Share } from "../lib/circles";
 import { supabase } from "../lib/supabase";
 import { useBack } from "../lib/back";
+import CircleMood from "./CircleMood";
 
 const GAP = 1.5; // від такої різниці тема йде в «поговорити»
 
@@ -17,7 +18,7 @@ export default function Circle({ id, userId, onBack }: { id: string; userId: str
   const [gone, setGone] = useState("");
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
-  const [view, setView] = useState<"main" | "compare">("main");
+  const [view, setView] = useState<"main" | "compare" | "mood">("main");
 
   const reload = async () => {
     const [c, m, s] = await Promise.all([
@@ -28,7 +29,7 @@ export default function Circle({ id, userId, onBack }: { id: string; userId: str
     if (!c.data) return setGone("Цього кола вже нема або ти з нього вийшов(ла).");
     setCircle(c.data as C); setMem(m); setSh(s);
   };
-  useBack(view === "compare", () => setView("main"));
+  useBack(view !== "main", () => setView("main"));
   useEffect(() => { reload(); }, [id]);
 
   if (!circle) return <main><button className="back" onClick={onBack}>‹ Назад</button>{gone ? <p className="err" role="alert">{gone}</p> : <p className="hint">Завантаження…</p>}</main>;
@@ -60,6 +61,7 @@ export default function Circle({ id, userId, onBack }: { id: string; userId: str
   const doUnshare = async () => { setNote((await unshare(id, userId)) ? "Карту забрано з кола." : "Не вдалося забрати карту. Спробуй ще раз."); reload(); };
   const doLeave = async () => { if (!sure) return setSure(true); if (await leave(id)) onBack(); else setNote("Не вдалося вийти. Спробуй ще раз."); };
 
+  if (view === "mood") return <CircleMood circle={id} userId={userId} nameOf={nameOf} onBack={() => setView("main")} />;
   if (view === "compare") return <Compare mem={mem} sh={sh} me={userId} nameOf={nameOf} onBack={() => setView("main")} />;
 
   return (
@@ -94,9 +96,13 @@ export default function Circle({ id, userId, onBack }: { id: string; userId: str
         </div>
       </div>
 
-      {sh.length >= 2
-        ? <button className="primary" onClick={() => setView("compare")}>Порівняти ({sh.length})</button>
-        : <p className="hint" role="status">Порівняння з'явиться, коли карту покажуть щонайменше двоє.</p>}
+      <b className="cmphead">Порівняти</b>
+      <div className="row cmprow">
+        <button className="primary" disabled={sh.length < 2} onClick={() => setView("compare")}>🧭 Анкети</button>
+        <button className="primary" onClick={() => setView("mood")}>🌙 Настрій</button>
+      </div>
+      {sh.length < 2 && <p className="hint" role="status">{mem.length < 2 ? "Спершу запроси когось у коло."
+        : `Для анкет чекаємо карту: ${mem.filter((m) => !sh.some((x) => x.user_id === m.user_id)).map((m) => (m.user_id === userId ? "твою" : nameOf(m.user_id))).join(", ")}.`}</p>}
       {note && <p className="hint" role="status">{note}</p>}
 
       <button className="verlink" onClick={doLeave}>{sure ? "Точно вийти? Твоя карта зникне з кола" : "Вийти з кола"}</button>

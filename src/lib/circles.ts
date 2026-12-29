@@ -104,3 +104,19 @@ export async function unshareChapter(circle: string, userId: string, chapter: st
   const { error } = await supabase.from("chapter_shares").delete().eq("circle_id", circle).eq("user_id", userId).eq("chapter_id", chapter);
   return !error;
 }
+
+export interface CircleMoods { sharing: boolean; others: number; rows: { user_id: string; day: string; mood: number }[] }
+
+// Чужий настрій сервер віддає лише тому, хто ділиться своїм, і тільки середнє за день.
+export async function circleMoods(circle: string): Promise<CircleMoods> {
+  const { data, error } = await supabase.rpc("circle_moods", { p_circle: circle });
+  if (error) throw new Error(error.message);
+  return data as CircleMoods;
+}
+
+export async function setMoodSharing(circle: string, userId: string, on: boolean): Promise<boolean> {
+  const { error } = on
+    ? await supabase.from("circle_mood_shares").upsert({ circle_id: circle, user_id: userId }, { onConflict: "circle_id,user_id", ignoreDuplicates: true })
+    : await supabase.from("circle_mood_shares").delete().eq("circle_id", circle).eq("user_id", userId);
+  return !error;
+}

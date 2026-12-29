@@ -11,7 +11,7 @@ export function monthStart(): string {
 }
 
 // Настрій за 30 днів: висота стовпчика = середній настрій дня, порожній день = крапка.
-export default function MoodMonth({ rows }: { rows: { day: string; mood: number }[] }) {
+export default function MoodMonth({ rows, title = "Настрій за 30 днів" }: { rows: { day: string; mood: number }[]; title?: string }) {
   const days = Array.from({ length: DAYS }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (DAYS - 1 - i));
@@ -26,8 +26,8 @@ export default function MoodMonth({ rows }: { rows: { day: string; mood: number 
 
   return (
     <div className="card month">
-      <b>Настрій за 30 днів</b>
-      <div className="monthbars" role="img" aria-label={summary}>
+      <b>{title}</b>
+      <div className="monthbars" role="img" aria-label={`${title}: ${summary}`}>
         {days.map((d) => <i key={d.key} className={d.avg === null ? "none" : ""} style={d.avg === null ? undefined : { height: `${(d.avg / 5) * 100}%` }} />)}
       </div>
       <div className="monthaxis"><span>{shortDay(days[0].key)}</span><span>сьогодні</span></div>
